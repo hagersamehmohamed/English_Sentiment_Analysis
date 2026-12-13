@@ -1,0 +1,18 @@
+{
+  "model_key": "roberta",
+  "checkpoint": "roberta-base",
+  "seed": 42,
+  "max_length": 256,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum_steps": 1,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "fp16": true,
+  "bf16": false,
+  "device": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "saved_at_utc": "2026-12-13T16:29:35.144894+00:00"
+}
