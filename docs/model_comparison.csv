@@ -1,0 +1,8 @@
+Model Key,Model,Full Name,Model Type,Status,Training Status,Evaluation Status,Device,Accuracy,Precision,Recall,F1-Score,Training Time (seconds),Inference Time (ms/sample),Inference Speed (samples/second),Model Size (MB),Total Parameters,Train Dataset Size,Validation Dataset Size,Test Dataset Size,Evaluation Date
+tfidf_logreg,TF-IDF + Logistic Regression (Baseline),TF-IDF + Logistic Regression (Baseline),Classical Baseline,Executed,Completed (Full Train Split),Evaluated (Full Fair Test Split),CPU,0.8893,0.8907,0.8891,0.8899,21.94,0.0004,2372692.31,2.56,50001.0,19921.0,4981.0,24676.0,2026-12-06 21:23:40 UTC
+distilbert,DistilBERT,DistilBERT (distilbert-base-uncased),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
+bert,BERT-base,BERT-base (bert-base-uncased),Transformer,Experimental Checkpoint Only (Missing Eval JSON),Partial (1-Epoch CPU Subset),Not Evaluated (Missing Eval JSON),,,,,,,,,,,,,,N/A
+roberta,RoBERTa-base,RoBERTa-base (roberta-base),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
+albert,ALBERT,ALBERT-base-v2 (albert-base-v2),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
+electra,ELECTRA,ELECTRA-small (google/electra-small-discriminator),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
+deberta,DeBERTa-v3,DeBERTa-v3-small (microsoft/deberta-v3-small),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A

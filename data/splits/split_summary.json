@@ -1,0 +1,25 @@
+{
+  "dataset_source": "stanfordnlp/imdb",
+  "seed": 42,
+  "raw_total": 50000,
+  "clean_total": 49578,
+  "duplicates_removed": 422,
+  "cross_split_overlap_removed": 123,
+  "splits": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  }
+}

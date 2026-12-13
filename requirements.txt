@@ -1,0 +1,36 @@
+# Core Data & Numerical Computing
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+
+# NLP & Hugging Face Ecosystem
+torch>=2.1.0
+transformers>=4.40.0
+datasets>=2.18.0
+accelerate>=0.28.0
+sentencepiece>=0.2.0
+protobuf>=3.20.0
+tiktoken>=0.6.0
+huggingface_hub>=0.22.0
+
+# Classical ML Baseline & Evaluation
+scikit-learn>=1.3.0
+joblib>=1.3.0
+
+# Explainability
+lime>=0.2.0.1
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.13.0
+
+# Interactive GUI & Notebooks
+gradio>=4.20.0
+jupyter>=1.0.0
+nbformat>=5.9.0
+ipykernel>=6.25.0
+
+# FastAPI Backend & API Testing
+fastapi>=0.115.0
+uvicorn>=0.30.0
+httpx>=0.27.0

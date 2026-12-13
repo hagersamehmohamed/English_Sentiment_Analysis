@@ -1,0 +1,369 @@
+{
+  "model_key": "tfidf_logreg",
+  "display_name": "TF-IDF + Logistic Regression (Baseline)",
+  "short_name": "TF-IDF (LR)",
+  "checkpoint": "TfidfVectorizer(max_features=50000, ngram=(1,2)) + LogisticRegression(C=5.0)",
+  "model_type": "baseline",
+  "device": "CPU",
+  "seed": 42,
+  "dataset_info": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  },
+  "val_tuning": [
+    {
+      "C": 0.1,
+      "val_accuracy": 0.8645,
+      "val_precision": 0.8444,
+      "val_recall": 0.8942,
+      "val_f1": 0.8686
+    },
+    {
+      "C": 1.0,
+      "val_accuracy": 0.8908,
+      "val_precision": 0.8785,
+      "val_recall": 0.9074,
+      "val_f1": 0.8927
+    },
+    {
+      "C": 5.0,
+      "val_accuracy": 0.8956,
+      "val_precision": 0.8835,
+      "val_recall": 0.9118,
+      "val_f1": 0.8974
+    }
+  ],
+  "val_metrics": {
+    "accuracy": 0.8956032925115439,
+    "precision": 0.883495145631068,
+    "recall": 0.9118236472945892,
+    "f1": 0.8974358974358975
+  },
+  "test_metrics": {
+    "accuracy": 0.8893256605608688,
+    "precision": 0.890700678075557,
+    "recall": 0.889050036258158,
+    "f1": 0.889874591717408
+  },
+  "confusion_matrix": [
+    [
+      10911,
+      1354
+    ],
+    [
+      1377,
+      11034
+    ]
+  ],
+  "training_time_sec": 21.94,
+  "inference_time_sec": 0.0104,
+  "inference_ms_per_sample": 0.0004,
+  "total_params": 50001,
+  "trainable_params": 50001,
+  "model_size_mb": 2.562,
+  "error_examples": [
+    {
+      "category": "Correct Positive",
+      "test_index": 16167,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9998,
+      "text_snippet": "Garlin did a great job. Nice concept well executed, and tightly produced. Came across as a very sincere story. As a fan of \"Curb Your Enthusiasm\", where Jeff was pretty much the straight guy role, I was delighted with how much depth he brought to this role in a simple yet effective portrayal. Much of the humor was understated and subtle and drew on poignancy, which I really liked, rather than being slapstick or over-explained. And there were some..."
+    },
+    {
+      "category": "Correct Positive",
+      "test_index": 20536,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9998,
+      "text_snippet": "This is a solid underrated little thriller, that has thrills-a plenty, with a cool story, Sandra Bullock is terrific!. All the characters are great, and I was surprised by how unpredictable it was as there were only a few predictable moments, plus Sandra Bullock is simply amazing in this!. Jeremy Northam played an awesome villain, and I know what Bullock's character in this is all about, because I'm kind of the same type of person(I hardly ever g..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 2133,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 1.0,
+      "text_snippet": "I rented this movie today... worst movie EVER. It was a total waste of time and a horrible story. The acting was horrible, especially by the actress of \"Sai\". She was so bad it was ridiculous. I can't tell if it was her bad acting or because the character was just that stupid in the first place. I can't even get my mind wrapped around just how awful and pointless this whole movie was. I'm surprised someone even thought it was a good idea to FILM ..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 3937,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 1.0,
+      "text_snippet": "As you can tell from the other comments, this movie is just about the WORST film ever made. Let me see how many different words I can use to describe it: Boring, Unbearable, Laughable, Lousy, Stupid, Horrible..... I could go on with such descriptions but you probably get the point. I would have given this a 0, if possible--bad acting, bad directing, bad production, bad plot. This was made in 2001 and it looks more like 1965. Very low budget, bori..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 6121,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9941,
+      "text_snippet": "Mickey Rourke hunts Diane Lane in Elmore Leonard's Killshot It is not like Mickey Rourke ever really disappeared. He has had a steady string of appearances before he burst back on the scene. He was memorable in: Domino, Sin City, Man on Fire, Once Upon a Time in Mexico, and Get Carter. But in his powerful dramatic performance in The Wrestler (2008), we see a full blown presentation of the character only hinted at in Get Carter. Whenever we get to..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 3469,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9894,
+      "text_snippet": "This film has the language, the style and the attitude down ... plus greats rides from Occy (a world champ) and the great Jerry Lopez. John Philbin as Turtle has the surf pidgin down, and the surfing scenes are still the best ever. A true classic that can be seen many times. Nia Peeples is a babe, and Laird Hamilton shows the early stuff that has made him the world's number one extreme surfer."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 17610,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9961,
+      "text_snippet": "My sisters and my cousin(female) forced me to see this chick movie. Its not the kind of movie I would prefer to see, but it really wasn't that bad. I wouldn't want to see this movie, but after watching it I couldn't say it was bad, just not my kind of film. It was very accurate in acting out what woman really talk about and do in certain situations. As a guy, I wasn't TOO amused by the jokes, but man the women sure were. They related to the movie..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 22741,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9941,
+      "text_snippet": "Haggard: The Movie is the real life story of Ryan Dunn, and his girlfriend who cheated on him, also with the help from his two friend, 1. A skate boarder who lives for nothing, and, 2. A trying-to-be funny scientist (which doesn't really work) played by Bam Margera and Brandom Dicamillo. The film Haggard The Movie also has a lot of the characters from Jackass, etc, but to say it was written by Bam Margera and Co. this is a very weak attempt, seem..."
+    }
+  ],
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9998,
+      "text_snippet": "Garlin did a great job. Nice concept well executed, and tightly produced. Came across as a very sincere story. As a fan of \"Curb Your Enthusiasm\", where Jeff was pretty much the straight guy role, I was delighted with how much depth he brought to this role in a simple yet effective portrayal. Much of the humor was understated and subtle and drew on poignancy, which I really liked, rather than being slapstick or over-explained. And there were some...",
+      "weights": [
+        {
+          "word": "wonderful",
+          "weight": 0.006
+        },
+        {
+          "word": "highly",
+          "weight": 0.0059
+        },
+        {
+          "word": "great",
+          "weight": 0.0056
+        },
+        {
+          "word": "wash",
+          "weight": 0.0055
+        },
+        {
+          "word": "nice",
+          "weight": 0.005
+        },
+        {
+          "word": "subtle",
+          "weight": 0.0046
+        },
+        {
+          "word": "Garlin",
+          "weight": 0.0046
+        },
+        {
+          "word": "When",
+          "weight": 0.0041
+        },
+        {
+          "word": "with",
+          "weight": -0.0016
+        },
+        {
+          "word": "don",
+          "weight": -0.0012
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 1.0,
+      "text_snippet": "I rented this movie today... worst movie EVER. It was a total waste of time and a horrible story. The acting was horrible, especially by the actress of \"Sai\". She was so bad it was ridiculous. I can't tell if it was her bad acting or because the character was just that stupid in the first place. I can't even get my mind wrapped around just how awful and pointless this whole movie was. I'm surprised someone even thought it was a good idea to FILM ...",
+      "weights": [
+        {
+          "word": "bad",
+          "weight": -0.0231
+        },
+        {
+          "word": "waste",
+          "weight": -0.0221
+        },
+        {
+          "word": "horrible",
+          "weight": -0.0164
+        },
+        {
+          "word": "worst",
+          "weight": -0.0154
+        },
+        {
+          "word": "awful",
+          "weight": -0.0153
+        },
+        {
+          "word": "just",
+          "weight": -0.0126
+        },
+        {
+          "word": "Vampire",
+          "weight": -0.0116
+        },
+        {
+          "word": "bother",
+          "weight": -0.011
+        },
+        {
+          "word": "tell",
+          "weight": 0.0091
+        },
+        {
+          "word": "right",
+          "weight": 0.0087
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9941,
+      "text_snippet": "Mickey Rourke hunts Diane Lane in Elmore Leonard's Killshot It is not like Mickey Rourke ever really disappeared. He has had a steady string of appearances before he burst back on the scene. He was memorable in: Domino, Sin City, Man on Fire, Once Upon a Time in Mexico, and Get Carter. But in his powerful dramatic performance in The Wrestler (2008), we see a full blown presentation of the character only hinted at in Get Carter. Whenever we get to...",
+      "weights": [
+        {
+          "word": "wonderful",
+          "weight": 0.0236
+        },
+        {
+          "word": "Upon",
+          "weight": 0.0121
+        },
+        {
+          "word": "including",
+          "weight": 0.0113
+        },
+        {
+          "word": "lot",
+          "weight": 0.0109
+        },
+        {
+          "word": "means",
+          "weight": 0.0087
+        },
+        {
+          "word": "Leonard",
+          "weight": -0.0048
+        },
+        {
+          "word": "see",
+          "weight": 0.0031
+        },
+        {
+          "word": "not",
+          "weight": -0.0028
+        },
+        {
+          "word": "Lane",
+          "weight": -0.0021
+        },
+        {
+          "word": "no",
+          "weight": 0.0019
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9961,
+      "text_snippet": "My sisters and my cousin(female) forced me to see this chick movie. Its not the kind of movie I would prefer to see, but it really wasn't that bad. I wouldn't want to see this movie, but after watching it I couldn't say it was bad, just not my kind of film. It was very accurate in acting out what woman really talk about and do in certain situations. As a guy, I wasn't TOO amused by the jokes, but man the women sure were. They related to the movie...",
+      "weights": [
+        {
+          "word": "bad",
+          "weight": -0.026
+        },
+        {
+          "word": "horrible",
+          "weight": -0.0198
+        },
+        {
+          "word": "OH",
+          "weight": -0.0161
+        },
+        {
+          "word": "sucked",
+          "weight": -0.0131
+        },
+        {
+          "word": "couldn",
+          "weight": -0.0121
+        },
+        {
+          "word": "care",
+          "weight": -0.0112
+        },
+        {
+          "word": "wasn",
+          "weight": -0.0101
+        },
+        {
+          "word": "certain",
+          "weight": 0.0057
+        },
+        {
+          "word": "sisters",
+          "weight": 0.0041
+        },
+        {
+          "word": "accurate",
+          "weight": 0.0024
+        }
+      ]
+    }
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.887939453125,
+      "recall": 0.8896045658377497,
+      "f1-score": 0.8887712295849794,
+      "support": 12265.0
+    },
+    "Positive": {
+      "precision": 0.890700678075557,
+      "recall": 0.889050036258158,
+      "f1-score": 0.889874591717408,
+      "support": 12411.0
+    },
+    "accuracy": 0.8893256605608688,
+    "macro avg": {
+      "precision": 0.8893200656002784,
+      "recall": 0.8893273010479539,
+      "f1-score": 0.8893229106511937,
+      "support": 24676.0
+    },
+    "weighted avg": {
+      "precision": 0.8893282342427404,
+      "recall": 0.8893256605608688,
+      "f1-score": 0.8893261747716211,
+      "support": 24676.0
+    }
+  },
+  "evaluated_at_utc": "2026-12-06T21:23:40.823508+00:00"
+}

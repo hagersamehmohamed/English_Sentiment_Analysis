@@ -1,0 +1,29 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Hugging Face cache & large downloaded raw data
+.cache/
+data/splits/*.csv
+data/splits/*.parquet
+
+# Large model weights (keep README & small configs; ignore heavy binaries for GitHub)
+models/**/*.bin
+models/**/*.safetensors
+models/**/*.pt
+models/**/*.pth
+models/**/checkpoint-*
+
+# Colab / OS
+.DS_Store
+Thumbs.db
+gradio_cached_examples/
+.venv/
+__pycache__/
+*.pyc
+models/*/model.safetensors
+models/*/pytorch_model.bin
+models/*/training_args.bin
