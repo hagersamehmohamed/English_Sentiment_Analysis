@@ -1,0 +1,356 @@
+{
+  "model_key": "electra",
+  "model_name": "ELECTRA-small (google/electra-small-discriminator)",
+  "display_name": "ELECTRA-small (google/electra-small-discriminator)",
+  "short_name": "ELECTRA",
+  "checkpoint": "google/electra-small-discriminator",
+  "model_type": "transformer",
+  "device": "Tesla T4 train / CPU eval",
+  "cpu_fallback_active": false,
+  "evaluation_scope": "Full fair test split (24,676 reviews)",
+  "evaluation_status": "Fully Evaluated",
+  "seed": 42,
+  "epochs": 3,
+  "max_length": 256,
+  "batch_size": 16,
+  "learning_rate": 2e-05,
+  "dataset_info": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.906022,
+    "precision": 0.893665,
+    "recall": 0.922972,
+    "f1": 0.908082
+  },
+  "accuracy": 0.906,
+  "precision": 0.8937,
+  "recall": 0.923,
+  "f1": 0.9081,
+  "confusion_matrix": [
+    [
+      10902,
+      1363
+    ],
+    [
+      956,
+      11455
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9193793219767246,
+      "recall": 0.8888707704851203,
+      "f1-score": 0.9038676781494839,
+      "support": 12265.0
+    },
+    "Positive": {
+      "precision": 0.8936651583710408,
+      "recall": 0.922971557489324,
+      "f1-score": 0.9080819691624717,
+      "support": 12411.0
+    },
+    "accuracy": 0.9060220457124332,
+    "macro avg": {
+      "precision": 0.9065222401738826,
+      "recall": 0.9059211639872222,
+      "f1-score": 0.9059748236559778,
+      "support": 24676.0
+    },
+    "weighted avg": {
+      "precision": 0.9064461689328706,
+      "recall": 0.9060220457124332,
+      "f1-score": 0.905987290962022,
+      "support": 24676.0
+    }
+  },
+  "training_time_sec": null,
+  "training_time_seconds": null,
+  "inference_time_sec": 1272.8595,
+  "inference_ms_per_sample": 51.5829,
+  "inference_samples_per_sec": 19.39,
+  "total_params": 13549314,
+  "trainable_params": 13549314,
+  "model_size_mb": 52.395,
+  "evaluation_samples": 24676,
+  "saved_at_utc": "2026-12-13T17:16:23.981412+00:00",
+  "evaluated_at_utc": "2026-12-14T16:15:56.413926+00:00",
+  "error_examples": [
+    {
+      "category": "Correct Positive",
+      "test_index": 15444,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9923,
+      "text_snippet": "I Love this movie! I know some people might say that it was not a great movie, but I really disagree. The comedy is classic Mel Brooks style and the actors were superbly chosen. This was my first exposure to Cary Elwes, and Dave Chappelle and what a first impression they made. Cary Elwes shines as Robin Hood, the only British Robin Hood mind you. He has great comedic timing and the right attitude for this type of film. Dave Chappelle is obviously..."
+    },
+    {
+      "category": "Correct Positive",
+      "test_index": 19613,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9923,
+      "text_snippet": "Thankyou for making such a wonderful escape . That's what I love about movies. I'm so impressed with the aireals , the way they were shot and the timing was so dynamically perfect with the music .being a dancer myself , and having been a part of many dance films choreography is usually chopped ,diced and sometimes not even to the beat.....\"Showgirls\" the Movie . The relationship between the ladies was ever so present in the movement . My favorite..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 1971,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9898,
+      "text_snippet": "Please, If you're thinking about renting this movie, don't. If you're thinking of watching a couple of downloaded clips, don't. If I had my way, nobody would even have to read this summary. The acting, despite being one fo the high points of the movie was still pathetic. The director was probaly a sadist. The witty one liners were something you'd expect from a room of highly paid anti-social 7 year olds that eat paint-chips for breakfast. The pro..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 8886,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9898,
+      "text_snippet": "Naach would have won an Razzie for the Worst Film in 2004 (may be overall too) if it were global. When it comes acting badly (aka showing attitude/yawning/over (not) acting) Halle Berry is no match for Antra Malli. While the catwoman had storeline, supposedly hot actress in microscopic costume, and some action sequences, Naach had nothing at all. One of those movies which makes me wonder why IMDb does allow one to rate a movie as 0/10. Yet again,..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 11568,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9921,
+      "text_snippet": "Based on the comments made so far, everyone seems to either hate this movie or love it. I think it would be fair to point out that although this is not a GREAT movie, it has its interesting moments. For one thing, it was filmed on location in Colorado (was it Breckinridge or Telluride? I can't remember, but it is in the credits). The location is absolutely stunning and spectacular. It's beautiful, even to me who lived in Colorado for several year..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 5713,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9921,
+      "text_snippet": "I saw Winnie's Heffalump a couple of days ago. A nice story based on well known characters created by A.A.Milne. Although Winnie, Piglet, Tigger and Rabbit are all present in this animated feature, the main character is Roo this time. He befriends with scary Heffalump who proves to be not scary at all and shows everybody that friendship knows no boundaries and everybody wants and deserves to be happy. I love this film and I would love it even mor..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 24163,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9894,
+      "text_snippet": "Bears about as much resemblance to Dean Koontz's novel as Jessica Simpson does to a rocket scientist. If you've read the book, I suggest you put it as far out of your mind as possible before watching the movie. Watchers is your typical \"Boy meets dog, dog turns out to be super-intelligent government lab experiment, dog and boy are pursued by super-intelligent and emotionally disturbed monster created by same lab, and, oh yeah, did I mention the s..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 23669,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9894,
+      "text_snippet": "I saw \"Night of the Demons 2\" first before I saw \"Night of the Demons\". Unfortunately, my old Blockbuster thought it was a good idea to have the sequel, but no first one. Looney, huh? Now, I think all horror fans need this movie. It's like McDonald's, you know it's bad for you and you'd rather have The Cheesecake Facotory(or whatever pricier restaurant you prefer), but you can't help but just wanting the cheap stuff. Night of the Demons has it al..."
+    }
+  ],
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9923,
+      "text_snippet": "I Love this movie! I know some people might say that it was not a great movie, but I really disagree. The comedy is classic Mel Brooks style and the actors were superbly chosen. This was my first exposure to Cary Elwes, and Dave Chappelle and what a first impression they made. Cary Elwes shines as Robin Hood, the only British Robin Hood mind you. He has great comedic timing and the right attitude for this type of film. Dave Chappelle is obviously...",
+      "weights": [
+        {
+          "word": "they",
+          "weight": -0.0156
+        },
+        {
+          "word": "job",
+          "weight": 0.0111
+        },
+        {
+          "word": "first",
+          "weight": 0.0105
+        },
+        {
+          "word": "really",
+          "weight": 0.0082
+        },
+        {
+          "word": "He",
+          "weight": 0.0067
+        },
+        {
+          "word": "Hood",
+          "weight": 0.0061
+        },
+        {
+          "word": "at",
+          "weight": 0.0052
+        },
+        {
+          "word": "an",
+          "weight": -0.003
+        },
+        {
+          "word": "well",
+          "weight": -0.0027
+        },
+        {
+          "word": "was",
+          "weight": -0.0017
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9898,
+      "text_snippet": "Please, If you're thinking about renting this movie, don't. If you're thinking of watching a couple of downloaded clips, don't. If I had my way, nobody would even have to read this summary. The acting, despite being one fo the high points of the movie was still pathetic. The director was probaly a sadist. The witty one liners were something you'd expect from a room of highly paid anti-social 7 year olds that eat paint-chips for breakfast. The pro...",
+      "weights": [
+        {
+          "word": "nobody",
+          "weight": -0.0277
+        },
+        {
+          "word": "watching",
+          "weight": -0.0218
+        },
+        {
+          "word": "much",
+          "weight": -0.0191
+        },
+        {
+          "word": "breakfast",
+          "weight": -0.0142
+        },
+        {
+          "word": "left",
+          "weight": 0.0088
+        },
+        {
+          "word": "were",
+          "weight": -0.0081
+        },
+        {
+          "word": "with",
+          "weight": 0.0066
+        },
+        {
+          "word": "despite",
+          "weight": -0.0063
+        },
+        {
+          "word": "associate",
+          "weight": -0.0026
+        },
+        {
+          "word": "room",
+          "weight": 0.0016
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9921,
+      "text_snippet": "Based on the comments made so far, everyone seems to either hate this movie or love it. I think it would be fair to point out that although this is not a GREAT movie, it has its interesting moments. For one thing, it was filmed on location in Colorado (was it Breckinridge or Telluride? I can't remember, but it is in the credits). The location is absolutely stunning and spectacular. It's beautiful, even to me who lived in Colorado for several year...",
+      "weights": [
+        {
+          "word": "penchant",
+          "weight": 0.1022
+        },
+        {
+          "word": "the",
+          "weight": 0.0927
+        },
+        {
+          "word": "despite",
+          "weight": 0.0851
+        },
+        {
+          "word": "offensive",
+          "weight": -0.0763
+        },
+        {
+          "word": "live",
+          "weight": -0.0624
+        },
+        {
+          "word": "He",
+          "weight": 0.0593
+        },
+        {
+          "word": "or",
+          "weight": 0.0573
+        },
+        {
+          "word": "managed",
+          "weight": 0.0515
+        },
+        {
+          "word": "this",
+          "weight": 0.0374
+        },
+        {
+          "word": "awful",
+          "weight": -0.0323
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9894,
+      "text_snippet": "Bears about as much resemblance to Dean Koontz's novel as Jessica Simpson does to a rocket scientist. If you've read the book, I suggest you put it as far out of your mind as possible before watching the movie. Watchers is your typical \"Boy meets dog, dog turns out to be super-intelligent government lab experiment, dog and boy are pursued by super-intelligent and emotionally disturbed monster created by same lab, and, oh yeah, did I mention the s...",
+      "weights": [
+        {
+          "word": "suggest",
+          "weight": -0.0312
+        },
+        {
+          "word": "far",
+          "weight": -0.0256
+        },
+        {
+          "word": "I",
+          "weight": 0.0109
+        },
+        {
+          "word": "bumped",
+          "weight": -0.0109
+        },
+        {
+          "word": "messages",
+          "weight": -0.0104
+        },
+        {
+          "word": "personal",
+          "weight": 0.0092
+        },
+        {
+          "word": "many",
+          "weight": 0.006
+        },
+        {
+          "word": "a",
+          "weight": 0.0033
+        },
+        {
+          "word": "rocket",
+          "weight": -0.0028
+        },
+        {
+          "word": "movie",
+          "weight": 0.0024
+        }
+      ]
+    }
+  ]
+}

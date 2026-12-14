@@ -214,10 +214,13 @@ def build_dashboard_status_html(
 
     df = build_comparison_dataframe(results_dir=RESULTS_DIR, models_dir=MODELS_DIR)
     full_eval_rows = df[df["Evaluation Status"] == "Evaluated (Full Fair Test Split)"]
+    not_eval_rows = df[df["Evaluation Status"].isin(["Not Evaluated", "Evaluation Pending"])]
+    exp_rows = df[df["Evaluation Status"].str.contains("CPU Subset", na=False)]
+    missing_rows = df[df["Evaluation Status"] == "Checkpoint Missing"]
     trained_count = sum(
         1
         for _, row in df.iterrows()
-        if str(row["Training Status"]).startswith(("Completed", "Partial"))
+        if str(row["Training Status"]).startswith(("Completed", "Partial", "Experimental"))
     )
     eval_dates = [
         str(d) for d in df["Evaluation Date"].tolist() if isinstance(d, str) and d != "N/A"
@@ -240,7 +243,7 @@ def build_dashboard_status_html(
 
     conn_color = "#10b981" if backend_ok else "#ef4444"
     conn_label = "Connected" if backend_ok else "Disconnected"
-    sync_color = "#10b981" if synced else "#f59e0b"
+    sync_color = "#10b981" if synced else "#94a3b8"
     sync_label = "Synced" if synced else "Needs Refresh"
     avail_txt = ", ".join(avail_list) if avail_list else "None"
     pending_txt = ", ".join(pending_keys) if pending_keys else "None"
@@ -248,26 +251,62 @@ def build_dashboard_status_html(
     return f"""
     <div style="background:#0d1526;border:1px solid #1e3a5f;border-radius:12px;padding:12px;font-size:11.8px;color:#cbd5e1;line-height:1.55;">
       <div style="color:#14f1d9;font-weight:700;margin-bottom:6px;">Dashboard Status</div>
-      <div>Backend: <strong style="color:{conn_color};">{conn_label}</strong></div>
-      <div>API Health: <strong>{html_lib.escape(api_status)}</strong> ({html_lib.escape(device_str)})</div>
+      <div>Backend: <strong style="color:{conn_color};">{conn_label}</strong> ({html_lib.escape(api_status)}, {html_lib.escape(device_str)})</div>
       <div>Clean Reviews: <strong>{n_clean_reviews:,}</strong></div>
       <div>Available Live: <strong>{len(avail_list)}/7</strong> <span style="color:#94a3b8;">({html_lib.escape(avail_txt)})</span></div>
-      <div>Trained Artifacts: <strong>{trained_count}/7</strong></div>
-      <div>Fully Evaluated: <strong>{len(full_eval_rows)}/7</strong></div>
-      <div>Pending Full Eval: <span style="color:#fde68a;">{html_lib.escape(pending_txt)}</span></div>
+      <div>Checkpoints Saved: <strong>{trained_count}/7</strong></div>
+      <div>Fully Evaluated: <strong style="color:#10b981;">{len(full_eval_rows)}/7</strong></div>
+      <div>Not Yet Evaluated: <strong style="color:#94a3b8;">{len(not_eval_rows)}/7</strong> | Exp. Subset: <strong style="color:#94a3b8;">{len(exp_rows)}/7</strong></div>
+      <div>Checkpoint Missing: <strong style="color:#94a3b8;">{len(missing_rows)}/7</strong></div>
+      <div>Unfinished Evals: <span style="color:#94a3b8;">{html_lib.escape(pending_txt)}</span></div>
       <div>Last Evaluation: <span style="color:#94a3b8;">{html_lib.escape(last_eval)}</span></div>
       <div>Results Sync: <strong style="color:{sync_color};">{sync_label}</strong></div>
     </div>
     """
 
 
+def _resolve_status_label(model_meta: dict[str, Any]) -> str:
+    explicit = model_meta.get("status_label")
+    if isinstance(explicit, str) and explicit.strip():
+        lbl = explicit.strip()
+        if lbl == "Evaluation Pending":
+            return "Not Evaluated"
+        if lbl == "Experimental — CPU Subset":
+            return "Experimental (CPU Subset)"
+        return lbl
+    if model_meta.get("status") == "missing_checkpoint" or model_meta.get("available") is False:
+        return "Checkpoint Missing"
+    if model_meta.get("experimental"):
+        return "Experimental (CPU Subset)"
+    if model_meta.get("evaluated"):
+        return "Fully Evaluated"
+    return "Not Evaluated"
+
+
+def _status_badge_html(status_label: str, tooltip: str = "") -> str:
+    style_map = {
+        "Fully Evaluated": ("rgba(16,185,129,0.16)", "#10b981", "#6ee7b7"),
+        "Not Evaluated": ("rgba(56,189,248,0.12)", "#38bdf8", "#bae6fd"),
+        "Evaluation Pending": ("rgba(56,189,248,0.12)", "#38bdf8", "#bae6fd"),
+        "Experimental (CPU Subset)": ("rgba(148,163,184,0.14)", "#64748b", "#cbd5e1"),
+        "Experimental — CPU Subset": ("rgba(148,163,184,0.14)", "#64748b", "#cbd5e1"),
+        "Checkpoint Missing": ("rgba(148,163,184,0.10)", "#475569", "#94a3b8"),
+        "Verified Model": ("rgba(16,185,129,0.16)", "#10b981", "#6ee7b7"),
+    }
+    bg, border, fg = style_map.get(status_label, ("rgba(148,163,184,0.14)", "#64748b", "#cbd5e1"))
+    safe_lbl = html_lib.escape(status_label)
+    title_attr = f" title='{html_lib.escape(tooltip)}'" if tooltip else ""
+    return (
+        f"<span{title_attr} style='display:inline-block;background:{bg};border:1px solid {border};"
+        f"color:{fg};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;"
+        f"letter-spacing:0.02em;vertical-align:middle;'>{safe_lbl}</span>"
+    )
+
+
 def _format_model_choice_label(model_meta: dict[str, Any]) -> str:
     display_name = str(model_meta.get("display_name") or model_meta.get("key") or "Unknown Model")
-    if model_meta.get("status") == "missing_checkpoint" or model_meta.get("available") is False:
-        return f"{display_name} [Checkpoint Missing]"
-    if model_meta.get("experimental"):
-        return f"{display_name} [Experimental CPU-Subset]"
-    return display_name
+    status_label = _resolve_status_label(model_meta)
+    return f"{display_name} — {status_label}"
 
 
 def fetch_model_catalog(
@@ -308,48 +347,37 @@ def format_model_notice_html(
     api_error: Optional[str] = None,
     api_url: str = "",
 ) -> str:
-    """Format model selection notice, highlighting verified, experimental, or missing checkpoints."""
+    """Format a compact status bar for the selected model; show errors only when genuinely unusable."""
     if api_error:
         safe_err = html_lib.escape(api_error)
         return (
-            "<div style='background:rgba(127,29,29,0.35);border:1px solid #ef4444;"
-            "border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fecaca;margin-top:6px;'>"
-            f"<strong>&#9888; Backend Connection Issue:</strong> {safe_err}"
+            "<div style='background:rgba(127,29,29,0.28);border:1px solid #ef4444;"
+            "border-radius:8px;padding:8px 10px;font-size:12px;color:#fecaca;margin-top:6px;'>"
+            f"<strong>Backend Offline:</strong> {safe_err}"
             "</div>"
         )
     if not model_key or model_key not in meta_by_key:
         return (
-            "<div style='background:#0a1120;border:1px solid #334155;border-radius:10px;"
-            "padding:9px 12px;font-size:12.5px;color:#94a3b8;margin-top:6px;'>"
-            "No verified models available from the API."
+            "<div style='font-size:12px;color:#94a3b8;margin-top:6px;padding:4px 2px;'>"
+            "Select a model from the dropdown."
             "</div>"
         )
 
     info = meta_by_key[model_key]
-    safe_name = html_lib.escape(str(info.get("display_name", model_key)))
-    safe_note = html_lib.escape(str(info.get("note") or ""))
-    if info.get("status") == "missing_checkpoint" or info.get("available") is False:
-        return (
-            "<div style='background:rgba(127,29,29,0.32);border:1px solid #f87171;"
-            "border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fecaca;margin-top:6px;'>"
-            f"<strong>&#9888; Checkpoint Missing ({safe_name}):</strong> "
-            f"{safe_note or 'Trained weights are not saved locally yet.'}"
-            "</div>"
-        )
-    if info.get("experimental"):
-        return (
-            "<div style='background:rgba(120,53,15,0.42);border:1px solid #f59e0b;"
-            "border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fde68a;margin-top:6px;'>"
-            f"<strong>&#9888; Experimental Model Selected ({safe_name}):</strong> "
-            f"{safe_note or 'Experimental CPU-subset model; not a fair-comparison model.'}"
-            "</div>"
-        )
+    status_label = _resolve_status_label(info)
+    tooltip = str(info.get("note") or info.get("evaluation_scope") or "")
+    badge = _status_badge_html(status_label, tooltip=tooltip)
+    short_scope = {
+        "Fully Evaluated": "Ready & evaluated on full 24,676-review test split.",
+        "Not Evaluated": "Model checkpoint loaded for live inference.",
+        "Experimental (CPU Subset)": "Experimental CPU-subset checkpoint; excluded from full test benchmarks.",
+        "Checkpoint Missing": "Model weights unavailable locally.",
+    }.get(status_label, tooltip)
 
     return (
-        "<div style='background:rgba(6,78,59,0.28);border:1px solid #10b981;"
-        "border-radius:10px;padding:9px 12px;font-size:12.5px;color:#a7f3d0;margin-top:6px;'>"
-        f"<strong>&#10003; Verified Model ({safe_name}):</strong> "
-        f"{safe_note} <span style='color:#94a3b8;'>(API: {html_lib.escape(api_url)})</span>"
+        "<div style='display:flex;align-items:center;gap:8px;flex-wrap:wrap;"
+        "font-size:12px;color:#94a3b8;margin-top:4px;padding:2px 2px;'>"
+        f"{badge}<span>{html_lib.escape(short_scope)}</span>"
         "</div>"
     )
 
@@ -380,6 +408,14 @@ def format_prediction_card_html(pred: dict[str, Any]) -> str:
     prob_pos = float(probs.get("Positive", 0.0))
     experimental = bool(pred.get("experimental", False))
     warning = pred.get("warning")
+    status_label = str(
+        pred.get("status_label")
+        or ("Experimental — CPU Subset" if experimental else "Verified Model")
+    )
+    badge = _status_badge_html(
+        status_label,
+        tooltip=str(warning or "") if experimental else "Live prediction served via FastAPI.",
+    )
 
     is_pos = sentiment == "Positive"
     accent = "#10b981" if is_pos else "#ef4444"
@@ -391,22 +427,11 @@ def format_prediction_card_html(pred: dict[str, Any]) -> str:
     icon = "&#128522;" if is_pos else "&#128542;"
     pct = f"{confidence * 100:.0f}%"
 
-    warning_html = ""
-    if experimental or warning:
-        warn_text = html_lib.escape(
-            str(warning or "Experimental CPU-subset model; not fair-comparable with full evaluation.")
-        )
-        warning_html = (
-            "<div style='margin-top:10px;background:rgba(120,53,15,0.42);border:1px solid #f59e0b;"
-            "border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fde68a;'>"
-            f"<strong>&#9888; Experimental Warning:</strong> {warn_text}"
-            "</div>"
-        )
-
     return f"""
     <div style="background:#0d1526;border:1px solid #1e3a5f;border-radius:14px;padding:16px;">
-      <div style="font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:10px;">
-        &#128202; Prediction Result
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <span style="font-size:15px;font-weight:700;color:#e2e8f0;">&#128202; Prediction Result</span>
+        {badge}
       </div>
       <div style="background:{bg_grad};border:1px solid {accent};border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;">
         <div style="text-align:center;flex:1;border-right:1px solid rgba(255,255,255,0.12);padding-right:12px;">
@@ -431,7 +456,6 @@ def format_prediction_card_html(pred: dict[str, Any]) -> str:
           &nbsp;|&nbsp; P(Positive): <strong>{prob_pos:.4f}</strong>
         </div>
       </div>
-      {warning_html}
     </div>
     """
 
@@ -472,11 +496,11 @@ def make_cm_fig_and_summary(model_key: Optional[str] = None):
     n_val = int(ds.get("val", {}).get("total", 0))
     n_test = int(ds.get("test", {}).get("total", int(cm_arr.sum())))
     scope_label = (
-        "Experimental CPU Subset (Not Fair-Comparable)"
+        "Experimental CPU Subset"
         if r.get("cpu_fallback_active")
         else str(r.get("evaluation_scope", f"Full Fair Test Split ({n_test:,} reviews)"))
     )
-    scope_color = "#f59e0b" if r.get("cpu_fallback_active") else "#10b981"
+    scope_color = "#94a3b8" if r.get("cpu_fallback_active") else "#10b981"
     fig, ax = plt.subplots(figsize=(4.4, 3.3))
     sns.heatmap(
         cm_arr,
@@ -565,11 +589,12 @@ def make_lime_fig(
 
 
 def make_saved_lime_for_model(model_key: Optional[str]):
-    """Build a LIME reference figure from saved evaluation JSON without loading any model."""
+    """Build a LIME reference figure for ``model_key`` without reusing another model's chart."""
     all_res = load_all_results()
+    short = dict((k, s) for k, _, s in MODEL_ORDER).get(model_key or "", model_key or "Selected Model")
     if model_key and model_key in all_res and all_res[model_key].get("lime_examples"):
         lex = all_res[model_key]["lime_examples"][0]
-        short = all_res[model_key].get("short_name", model_key)
+        short = all_res[model_key].get("short_name", short)
         return make_lime_fig(
             lex.get("weights", []),
             title=f"Saved LIME Reference ({short}): {lex.get('category', '')}",
@@ -577,9 +602,29 @@ def make_saved_lime_for_model(model_key: Optional[str]):
     return make_lime_fig(
         [],
         empty_message=(
-            "Live prediction served via FastAPI (/predict).\n"
-            "No saved LIME JSON weights for this model yet."
+            f"Click Analyze / Run Live LIME to compute\nword attributions for {short}."
         ),
+    )
+
+
+def _saved_lime_detail_for_model(model_key: Optional[str]) -> str:
+    all_res = load_all_results()
+    short = dict((k, s) for k, _, s in MODEL_ORDER).get(model_key or "", model_key or "Selected Model")
+    if model_key and model_key in all_res and all_res[model_key].get("lime_examples"):
+        lex = all_res[model_key]["lime_examples"][0]
+        return (
+            "<div style='background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;"
+            "padding:10px 12px;font-size:12.5px;color:#cbd5e1;'>"
+            f"<strong>Saved LIME Reference ({html_lib.escape(all_res[model_key]['short_name'])}):</strong> "
+            f"{html_lib.escape(lex['category'])} | True: {html_lib.escape(lex['true_label'])} | "
+            f"Pred: {html_lib.escape(lex['pred_label'])} ({lex['confidence']:.2%})<br>"
+            f"<em>{html_lib.escape(lex['text_snippet'])}</em></div>"
+        )
+    return (
+        "<div style='background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;"
+        "padding:10px 12px;font-size:12.5px;color:#94a3b8;'>"
+        f"Click <strong>Analyze</strong> or <strong>Run Live LIME Explanation</strong> to compute attributions for <strong>{html_lib.escape(short)}</strong>."
+        "</div>"
     )
 
 
@@ -640,25 +685,7 @@ def run_api_prediction(
             return card_html, lime_fig, detail_html
 
     lime_fig = make_saved_lime_for_model(model_key)
-    all_res = load_all_results()
-    if model_key in all_res and all_res[model_key].get("lime_examples"):
-        lex = all_res[model_key]["lime_examples"][0]
-        detail_html = (
-            "<div style='background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;"
-            "padding:10px 12px;font-size:12.5px;color:#cbd5e1;'>"
-            f"<strong>Saved LIME Reference ({html_lib.escape(all_res[model_key]['short_name'])}):</strong> "
-            f"{html_lib.escape(lex['category'])} | True: {html_lib.escape(lex['true_label'])} | "
-            f"Pred: {html_lib.escape(lex['pred_label'])} ({lex['confidence']:.2%})<br>"
-            f"<em>{html_lib.escape(lex['text_snippet'])}</em></div>"
-        )
-    else:
-        detail_html = (
-            "<div style='background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;"
-            "padding:10px 12px;font-size:12.5px;color:#94a3b8;'>"
-            "Prediction served by FastAPI <code>POST /predict</code>. "
-            "Saved LIME reference is not yet available for this model."
-            "</div>"
-        )
+    detail_html = _saved_lime_detail_for_model(model_key)
 
     return card_html, lime_fig, detail_html
 
@@ -893,10 +920,15 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 with gr.Group(visible=False) as sec_eval:
                     gr.Markdown("### &#128200; Model Evaluation, Classification Report & Error Analysis")
                     eval_choices = [all_res[k]["display_name"] for k, _, _ in MODEL_ORDER if k in all_res]
+                    eval_default_choice = (
+                        all_res[best_key]["display_name"]
+                        if best_key in all_res
+                        else (eval_choices[0] if eval_choices else None)
+                    )
                     eval_dropdown = gr.Dropdown(
                         choices=eval_choices,
-                        value=eval_choices[0] if eval_choices else None,
-                        label="Select Executed Model",
+                        value=eval_default_choice,
+                        label="Select Evaluated Model",
                     )
                     with gr.Row():
                         eval_cm_plot = gr.Plot(value=init_cm_fig, label="Confusion Matrix")
@@ -949,9 +981,13 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             xai_live_plot = gr.Plot(value=init_lime_fig, label="Live LIME Word Attributions")
                     gr.Markdown("#### Offline Saved Test-Set LIME Reference Examples")
                     xai_choices = [all_res[k]["display_name"] for k, _, _ in MODEL_ORDER if k in all_res]
-                    xai_default_choice = xai_choices[0] if xai_choices else None
+                    xai_default_choice = (
+                        all_res[best_key]["display_name"]
+                        if best_key in all_res
+                        else (xai_choices[0] if xai_choices else None)
+                    )
                     xai_dropdown = gr.Dropdown(
-                        choices=xai_choices, value=xai_default_choice, label="Select Executed Model"
+                        choices=xai_choices, value=xai_default_choice, label="Select Evaluated Model"
                     )
                     xai_case_radio = gr.Radio(
                         choices=[
@@ -1045,25 +1081,48 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 status_html,
             )
 
-        def on_model_selected(selected_key: Optional[str]) -> str:
+        def on_model_selected(selected_key: Optional[str]) -> tuple[str, Any, str]:
             if selected_key and selected_key not in meta_state_cache:
                 _, _, new_meta, err = fetch_model_catalog(client, include_unavailable=True)
                 if not err:
                     meta_state_cache.clear()
                     meta_state_cache.update(new_meta)
                 else:
-                    return format_model_notice_html(selected_key, meta_state_cache, api_error=err, api_url=client.base_url)
-            return format_model_notice_html(selected_key, meta_state_cache, api_url=client.base_url)
+                    return (
+                        format_model_notice_html(selected_key, meta_state_cache, api_error=err, api_url=client.base_url),
+                        make_saved_lime_for_model(selected_key),
+                        _saved_lime_detail_for_model(selected_key),
+                    )
+            return (
+                format_model_notice_html(selected_key, meta_state_cache, api_url=client.base_url),
+                make_saved_lime_for_model(selected_key),
+                _saved_lime_detail_for_model(selected_key),
+            )
 
         def refresh_comparison_tab(perf_metric: str, eff_metric: str):
             generate_comparison_artifacts(docs_dir=DOCS_DIR, models_dir=MODELS_DIR)
             rows = get_comparison_table_rows()
             fig_perf = make_comparison_fig(perf_metric)
             fig_eff = make_comparison_fig(eff_metric)
+            refreshed_res = load_all_results()
+            refreshed_choices = [refreshed_res[k]["display_name"] for k, _, _ in MODEL_ORDER if k in refreshed_res]
+            if refreshed_res:
+                fair_pool = [k for k, v in refreshed_res.items() if not v.get("cpu_fallback_active")] or list(refreshed_res.keys())
+                r_best = max(fair_pool, key=lambda k: refreshed_res[k]["test_metrics"]["f1"])
+                best_eval_choice = refreshed_res[r_best]["display_name"]
+            else:
+                best_eval_choice = refreshed_choices[0] if refreshed_choices else None
             status_html = build_dashboard_status_html(
                 client, meta_state_cache, n_clean_reviews=n_clean_reviews
             )
-            return rows, fig_perf, fig_eff, status_html
+            return (
+                rows,
+                fig_perf,
+                fig_eff,
+                status_html,
+                gr.update(choices=refreshed_choices, value=best_eval_choice),
+                gr.update(choices=refreshed_choices, value=best_eval_choice),
+            )
 
         def run_live_xai(review_text: str, model_key: Optional[str]):
             if not model_key:
@@ -1110,9 +1169,21 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             outputs=[home_model, try_model, xai_live_model, home_model_notice, try_model_notice, xai_live_notice, sidebar_status_html],
         )
 
-        home_model.change(on_model_selected, inputs=[home_model], outputs=[home_model_notice])
-        try_model.change(on_model_selected, inputs=[try_model], outputs=[try_model_notice])
-        xai_live_model.change(on_model_selected, inputs=[xai_live_model], outputs=[xai_live_notice])
+        home_model.change(
+            lambda k: on_model_selected(k)[:2],
+            inputs=[home_model],
+            outputs=[home_model_notice, home_lime_plot],
+        )
+        try_model.change(
+            on_model_selected,
+            inputs=[try_model],
+            outputs=[try_model_notice, try_lime_plot, try_lime_html],
+        )
+        xai_live_model.change(
+            on_model_selected,
+            inputs=[xai_live_model],
+            outputs=[xai_live_notice, xai_live_plot, xai_live_detail],
+        )
 
         home_btn.click(
             lambda txt, mdl: run_api_prediction(txt, mdl, client)[:2],
@@ -1131,7 +1202,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         comp_refresh_btn.click(
             refresh_comparison_tab,
             inputs=[comp_metric_sel, comp_eff_sel],
-            outputs=[comp_table, comp_plot, comp_eff_plot, sidebar_status_html],
+            outputs=[comp_table, comp_plot, comp_eff_plot, sidebar_status_html, eval_dropdown, xai_dropdown],
         )
 
         try_btn.click(

@@ -175,20 +175,30 @@ def _read_eval_date(result_data: dict[str, Any], result_path: Path) -> str:
     return "N/A"
 
 
+def _read_raw_result_json(rdir: Path, key: str) -> Optional[dict[str, Any]]:
+    p = rdir / f"{key}.json"
+    if not p.is_file():
+        return None
+    try:
+        with p.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            data["_result_file_path"] = str(p)
+            return data
+    except Exception:
+        return None
+    return None
+
+
 def load_verified_results(results_dir: Optional[Path] = None) -> dict[str, dict[str, Any]]:
     rdir = Path(results_dir) if results_dir else RESULTS_DIR
     loaded: dict[str, dict[str, Any]] = {}
     for key, _, _ in MODEL_ORDER:
-        p = rdir / f"{key}.json"
-        if p.is_file():
-            try:
-                with p.open("r", encoding="utf-8") as f:
-                    data = json.load(f)
-                if isinstance(data, dict) and "test_metrics" in data:
-                    data["_result_file_path"] = str(p)
-                    loaded[key] = data
-            except Exception:
-                continue
+        data = _read_raw_result_json(rdir, key)
+        if data and (
+            isinstance(data.get("test_metrics"), dict) or data.get("accuracy") is not None
+        ):
+            loaded[key] = data
     return loaded
 
 
@@ -219,11 +229,11 @@ def build_comparison_dataframe(
 
         if key in all_results:
             r = all_results[key]
-            tm = r["test_metrics"]
+            tm = r.get("test_metrics") if isinstance(r.get("test_metrics"), dict) else r
             is_cpu_sub = bool(r.get("cpu_fallback_active", False))
-            status_str = "Executed (CPU Subset)" if is_cpu_sub else "Executed"
+            status_str = "Experimental (CPU Subset)" if is_cpu_sub else "Executed"
             training_status = (
-                "Partial (1-Epoch CPU Subset)"
+                "Partial (CPU Subset)"
                 if is_cpu_sub
                 else "Completed (Full Train Split)"
             )
@@ -235,8 +245,15 @@ def build_comparison_dataframe(
             ds_info = r.get("dataset_info", {})
             train_sz = ds_info.get("train", {}).get("total")
             val_sz = ds_info.get("val", {}).get("total")
-            test_sz = ds_info.get("test", {}).get("total")
+            test_sz = ds_info.get("test", {}).get("total") or r.get("evaluation_samples")
             eval_date = _read_eval_date(r, Path(r.get("_result_file_path", rdir / f"{key}.json")))
+
+            train_time_raw = r.get("training_time_sec")
+            if train_time_raw is None:
+                train_time_raw = r.get("training_time_seconds")
+            inf_ms_raw = r.get("inference_ms_per_sample")
+            size_raw = r.get("model_size_mb")
+            params_raw = r.get("total_params")
 
             rows.append(
                 {
@@ -248,15 +265,15 @@ def build_comparison_dataframe(
                     "Training Status": training_status,
                     "Evaluation Status": eval_status,
                     "Device": r.get("device", "Unknown"),
-                    "Accuracy": round(float(tm["accuracy"]), 4),
-                    "Precision": round(float(tm["precision"]), 4),
-                    "Recall": round(float(tm["recall"]), 4),
-                    "F1-Score": round(float(tm["f1"]), 4),
-                    "Training Time (seconds)": round(float(r["training_time_sec"]), 2),
-                    "Inference Time (ms/sample)": round(float(r["inference_ms_per_sample"]), 4),
+                    "Accuracy": round(float(tm["accuracy"]), 4) if tm.get("accuracy") is not None else None,
+                    "Precision": round(float(tm["precision"]), 4) if tm.get("precision") is not None else None,
+                    "Recall": round(float(tm["recall"]), 4) if tm.get("recall") is not None else None,
+                    "F1-Score": round(float(tm["f1"]), 4) if tm.get("f1") is not None else None,
+                    "Training Time (seconds)": round(float(train_time_raw), 2) if train_time_raw is not None else None,
+                    "Inference Time (ms/sample)": round(float(inf_ms_raw), 4) if inf_ms_raw is not None else None,
                     "Inference Speed (samples/second)": _compute_inference_speed(r),
-                    "Model Size (MB)": round(float(r["model_size_mb"]), 2),
-                    "Total Parameters": int(r["total_params"]),
+                    "Model Size (MB)": round(float(size_raw), 2) if size_raw is not None else None,
+                    "Total Parameters": int(params_raw) if params_raw is not None else None,
                     "Train Dataset Size": int(train_sz) if train_sz is not None else None,
                     "Validation Dataset Size": int(val_sz) if val_sz is not None else None,
                     "Test Dataset Size": int(test_sz) if test_sz is not None else None,
@@ -264,18 +281,45 @@ def build_comparison_dataframe(
                 }
             )
         else:
-            if key == "bert" and ckpt_present:
-                status_str = "Experimental Checkpoint Only (Missing Eval JSON)"
-                training_status = "Partial (1-Epoch CPU Subset)"
-                eval_status = "Not Evaluated (Missing Eval JSON)"
-            elif ckpt_present:
-                status_str = "Checkpoint Present (Missing Eval JSON)"
-                training_status = "Checkpoint Present"
-                eval_status = "Not Evaluated (Missing Eval JSON)"
+            meta_json = _read_raw_result_json(rdir, key) or {}
+            tcfg_path = mdir_root / key / "training_config.json"
+            tcfg = {}
+            if tcfg_path.is_file():
+                try:
+                    tcfg = json.loads(tcfg_path.read_text(encoding="utf-8"))
+                except Exception:
+                    tcfg = {}
+
+            device_val = meta_json.get("device") or tcfg.get("device")
+            size_val = meta_json.get("model_size_mb")
+            if size_val is None and ckpt_present and (mdir_root / key).is_dir():
+                size_val = round(
+                    sum(p.stat().st_size for p in (mdir_root / key).rglob("*") if p.is_file()) / (1024 * 1024),
+                    2,
+                )
+            elif size_val is not None:
+                size_val = round(float(size_val), 2)
+
+            params_val = meta_json.get("total_params")
+            if params_val is not None:
+                params_val = int(params_val)
+
+            if not ckpt_present:
+                status_str = "Checkpoint Missing"
+                training_status = "Not Trained (Missing Checkpoint)"
+                eval_status = "Checkpoint Missing"
+            elif meta_json.get("evaluation_status") == "Experimental — CPU Subset" or (
+                key == "bert" and not tcfg
+            ):
+                status_str = "Experimental — CPU Subset"
+                training_status = "Experimental (CPU Subset)"
+                eval_status = "Not Evaluated (Full Test Split)"
             else:
-                status_str = "Pending Colab GPU Run"
-                training_status = "Not Trained (Pending Colab GPU)"
-                eval_status = "Pending"
+                epochs = meta_json.get("epochs") or tcfg.get("epochs") or 3
+                dev_lbl = device_val or "GPU"
+                status_str = "Not Evaluated"
+                training_status = f"Completed ({epochs} Epochs, {dev_lbl})"
+                eval_status = "Not Evaluated"
 
             rows.append(
                 {
@@ -286,7 +330,7 @@ def build_comparison_dataframe(
                     "Status": status_str,
                     "Training Status": training_status,
                     "Evaluation Status": eval_status,
-                    "Device": None,
+                    "Device": device_val,
                     "Accuracy": None,
                     "Precision": None,
                     "Recall": None,
@@ -294,8 +338,8 @@ def build_comparison_dataframe(
                     "Training Time (seconds)": None,
                     "Inference Time (ms/sample)": None,
                     "Inference Speed (samples/second)": None,
-                    "Model Size (MB)": None,
-                    "Total Parameters": None,
+                    "Model Size (MB)": size_val,
+                    "Total Parameters": params_val,
                     "Train Dataset Size": None,
                     "Validation Dataset Size": None,
                     "Test Dataset Size": None,
@@ -338,7 +382,7 @@ def build_metric_chart(
             if key == "tfidf_logreg":
                 colors.append("#6366f1")
             elif "CPU Subset" in st:
-                colors.append("#f59e0b")
+                colors.append("#64748b")
             else:
                 colors.append("#14f1d9")
         else:
@@ -378,8 +422,6 @@ def build_metric_chart(
                 txt = f"{val:,.0f}"
             else:
                 txt = f"{val:{fmt}}"
-            if "CPU Subset" in st:
-                txt += "\n(Subset)"
             y_pos = val * 1.12 if use_log else (val + (y_max - y_min) * 0.025)
             ax.text(
                 x_mid,
@@ -392,8 +434,9 @@ def build_metric_chart(
                 fontweight="bold",
             )
         else:
-            bar.set_hatch("//")
-            pending_lbl = "Missing Eval" if "Missing Eval" in st else "Pending"
+            bar.set_alpha(0.0)
+            bar.set_linewidth(0.0)
+            pending_lbl = "No Ckpt" if "Missing" in st else "Not Eval"
             y_pos = (y_min * 1.35) if use_log else ((y_max - y_min) * 0.04)
             ax.text(
                 x_mid,
@@ -402,7 +445,7 @@ def build_metric_chart(
                 ha="center",
                 va="bottom",
                 color="#94a3b8",
-                fontsize=8.0,
+                fontsize=7.8,
                 fontstyle="italic",
             )
 
@@ -556,11 +599,12 @@ def generate_comparison_artifacts(
                     fontweight="bold",
                 )
             else:
-                b.set_hatch("//")
+                b.set_alpha(0.0)
+                b.set_linewidth(0.0)
                 ax.text(
                     b.get_x() + b.get_width() / 2.0,
                     0.04,
-                    "Pending",
+                    "Not Eval",
                     ha="center",
                     va="bottom",
                     color="#94a3b8",

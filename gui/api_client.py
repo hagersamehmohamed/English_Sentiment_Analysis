@@ -39,7 +39,7 @@ class SentimentAPIClient:
     def __init__(
         self,
         base_url: Optional[str] = None,
-        timeout: float = 60.0,
+        timeout: float = 120.0,
         transport: Optional[httpx.BaseTransport] = None,
     ) -> None:
         self.base_url = get_api_base_url(base_url)

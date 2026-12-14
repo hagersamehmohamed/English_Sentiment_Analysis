@@ -56,19 +56,19 @@ All transformer notebooks (`notebooks/01`–`06`) share identical fair-compariso
 
 ## 4. Evaluation Metrics & Current Model Comparison
 
-Generated strictly from verified results in `docs/results/*.json` via `scripts/evaluate_comparison.py` (no fabricated or extrapolated metrics):
+Generated strictly from verified results in `docs/results/*.json` and saved checkpoints in `models/` via `scripts/evaluate_comparison.py` (no fabricated or extrapolated metrics):
 
-| Model | Status | Accuracy | Precision | Recall | F1-Score | Train (s) | Inf (ms/sample) | Size (MB) | Params |
+| Model | Training Status | Evaluation Status | Accuracy | Precision | Recall | F1-Score | Inf (ms/sample) | Size (MB) | Params |
 |---|---|---|---|---|---|---|---|---|---|
-| **TF-IDF + Logistic Regression (Baseline)** | **Executed (CPU)** | **0.8893** | **0.8907** | **0.8891** | **0.8899** | **21.94** | **0.0004** | **2.56** | **50,001** |
-| DistilBERT (`distilbert-base-uncased`) | Pending Colab GPU Run | — | — | — | — | — | — | — | — |
-| BERT-base (`bert-base-uncased`) | Experimental Checkpoint Only (Missing Eval JSON)* | — | — | — | — | — | — | — | — |
-| RoBERTa-base (`roberta-base`) | Pending Colab GPU Run | — | — | — | — | — | — | — | — |
-| ALBERT-base-v2 (`albert-base-v2`) | Pending Colab GPU Run | — | — | — | — | — | — | — | — |
-| ELECTRA-small (`google/electra-small-discriminator`) | Pending Colab GPU Run | — | — | — | — | — | — | — | — |
-| DeBERTa-v3-small (`microsoft/deberta-v3-small`) | Pending Colab GPU Run | — | — | — | — | — | — | — | — |
+| **TF-IDF + Logistic Regression (Baseline)** | **Completed (Full Split)** | **Fully Evaluated (24,676)** | **0.8893** | **0.8907** | **0.8891** | **0.8899** | **0.0004** | **2.56** | **50,001** |
+| **DistilBERT (`distilbert-base-uncased`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Evaluated (24,676)** | **0.9154** | **0.9147** | **0.9174** | **0.9160** | **1.9647** | **256.11** | **66,955,010** |
+| BERT-base (`bert-base-uncased`) | Experimental (CPU Subset) | Not Evaluated (Full Split) | — | — | — | — | — | 418.36 | 109,483,778 |
+| RoBERTa-base (`roberta-base`) | Completed (3 Epochs, Tesla T4) | Not Evaluated | — | — | — | — | — | 478.92 | 124,647,170 |
+| ALBERT-base-v2 (`albert-base-v2`) | Completed (3 Epochs, Tesla T4) | Not Evaluated | — | — | — | — | — | 46.75 | 11,685,122 |
+| **ELECTRA-small (`google/electra-small-discriminator`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Evaluated (24,676)** | **0.9060** | **0.8937** | **0.9230** | **0.9081** | **51.5829** *(CPU)* | **52.40** | **13,549,314** |
+| DeBERTa-v3-small (`microsoft/deberta-v3-small`) | Checkpoint Missing | Checkpoint Missing | — | — | — | — | — | — | — |
 
-> *\*Note on `bert`:* An experimental CPU-subset checkpoint (`models/bert/`, trained earlier on 1,500 samples for 1 epoch) exists on disk without `docs/results/bert.json`. Both the FastAPI backend and Gradio GUI explicitly mark it as **Experimental CPU-Subset** until full Colab T4 GPU training and evaluation complete.
+> *Notes:* All six saved models (`tfidf_logreg`, `distilbert`, `bert`, `roberta`, `albert`, `electra`) load and run live predictions and LIME explanations in FastAPI and the Gradio GUI. Full `24,676`-sample test-set evaluation on CPU for the larger `roberta` and `albert` checkpoints takes ~2.5–3.3 hours each, so those two checkpoints remain `Not Evaluated` until evaluated on GPU (using `scripts/evaluate_saved_models.py --models roberta albert` or their Colab notebooks), and `deberta` awaits Colab T4 training via the repaired `notebooks/06_DeBERTa.ipynb`.
 
 ### Figures & Explainability (LIME)
 - EDA & Baseline Figures: `docs/figures/eda_class_distribution.png`, `docs/figures/eda_review_lengths.png`, `docs/figures/cm_tfidf_logreg.png`
@@ -118,7 +118,11 @@ English_Sentiment_Analysis/
 ├── models/
 │   ├── README.md
 │   ├── tfidf_logreg/               # Trained baseline artifacts (2.56 MB)
-│   └── bert/                       # Experimental CPU-subset checkpoint (pending full GPU run)
+│   ├── distilbert/                 # Trained 3-epoch T4 checkpoint (256.11 MB)
+│   ├── bert/                       # Experimental CPU-subset checkpoint (418.36 MB)
+│   ├── roberta/                    # Trained 3-epoch T4 checkpoint (478.92 MB)
+│   ├── albert/                     # Trained 3-epoch T4 checkpoint (46.75 MB)
+│   └── electra/                    # Trained 3-epoch T4 checkpoint (52.40 MB)
 ├── notebooks/
 │   ├── 00_Data_Preprocessing_Baseline.ipynb
 │   ├── 01_DistilBERT.ipynb
@@ -129,7 +133,9 @@ English_Sentiment_Analysis/
 │   ├── 06_DeBERTa.ipynb
 │   └── archive/                    # Preserved backups of original & duplicate notebooks
 ├── scripts/
-│   └── evaluate_comparison.py      # Rebuilds model_comparison.csv & comparison charts
+│   ├── evaluate_comparison.py      # Rebuilds model_comparison.csv & comparison charts
+│   ├── evaluate_saved_models.py    # Evaluates saved transformer checkpoints on test.csv
+│   └── train_transformers.py       # Standalone GPU training runner
 ├── tests/
 │   ├── test_api.py                 # Automated FastAPI & ModelManager tests
 │   └── test_gui_integration.py     # Automated GUI-to-API & error-handling tests

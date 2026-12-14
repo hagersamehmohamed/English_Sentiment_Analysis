@@ -66,6 +66,7 @@ class PredictResponse(BaseModel):
     probabilities: dict[str, float]
     model: str
     model_name: str
+    status_label: Optional[str] = None
     experimental: bool
     warning: Optional[str] = None
     inference_ms: float = Field(..., ge=0.0)
@@ -80,6 +81,7 @@ class ModelInfo(BaseModel):
     checkpoint: Optional[str] = None
     model_type: Literal["baseline", "transformer"]
     status: Literal["available", "experimental", "missing_checkpoint"]
+    status_label: Optional[str] = None
     available: bool = True
     evaluated: bool
     experimental: bool
@@ -162,6 +164,7 @@ class ExplainResponse(BaseModel):
     probabilities: dict[str, float]
     model: str
     model_name: str
+    status_label: Optional[str] = None
     experimental: bool
     warning: Optional[str] = None
     weights: list[LimeWeight]

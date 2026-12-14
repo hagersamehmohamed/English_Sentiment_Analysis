@@ -1,8 +1,8 @@
 Model Key,Model,Full Name,Model Type,Status,Training Status,Evaluation Status,Device,Accuracy,Precision,Recall,F1-Score,Training Time (seconds),Inference Time (ms/sample),Inference Speed (samples/second),Model Size (MB),Total Parameters,Train Dataset Size,Validation Dataset Size,Test Dataset Size,Evaluation Date
 tfidf_logreg,TF-IDF + Logistic Regression (Baseline),TF-IDF + Logistic Regression (Baseline),Classical Baseline,Executed,Completed (Full Train Split),Evaluated (Full Fair Test Split),CPU,0.8893,0.8907,0.8891,0.8899,21.94,0.0004,2372692.31,2.56,50001.0,19921.0,4981.0,24676.0,2026-12-06 21:23:40 UTC
-distilbert,DistilBERT,DistilBERT (distilbert-base-uncased),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
-bert,BERT-base,BERT-base (bert-base-uncased),Transformer,Experimental Checkpoint Only (Missing Eval JSON),Partial (1-Epoch CPU Subset),Not Evaluated (Missing Eval JSON),,,,,,,,,,,,,,N/A
-roberta,RoBERTa-base,RoBERTa-base (roberta-base),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
-albert,ALBERT,ALBERT-base-v2 (albert-base-v2),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
-electra,ELECTRA,ELECTRA-small (google/electra-small-discriminator),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
-deberta,DeBERTa-v3,DeBERTa-v3-small (microsoft/deberta-v3-small),Transformer,Pending Colab GPU Run,Not Trained (Pending Colab GPU),Pending,,,,,,,,,,,,,,N/A
+distilbert,DistilBERT,DistilBERT (distilbert-base-uncased),Transformer,Executed,Completed (Full Train Split),Evaluated (Full Fair Test Split),Tesla T4,0.9154,0.9147,0.9174,0.916,440.17,1.9647,508.99,256.11,66955010.0,19921.0,4981.0,24676.0,2026-12-13 15:16:17 UTC
+bert,BERT-base,BERT-base (bert-base-uncased),Transformer,Experimental — CPU Subset,Experimental (CPU Subset),Not Evaluated (Full Test Split),CPU,,,,,,,,418.36,109483778.0,,,,N/A
+roberta,RoBERTa-base,RoBERTa-base (roberta-base),Transformer,Not Evaluated,"Completed (3 Epochs, Tesla T4)",Not Evaluated,Tesla T4,,,,,,,,478.92,124647170.0,,,,N/A
+albert,ALBERT,ALBERT-base-v2 (albert-base-v2),Transformer,Not Evaluated,"Completed (3 Epochs, Tesla T4)",Not Evaluated,Tesla T4,,,,,,,,46.75,11685122.0,,,,N/A
+electra,ELECTRA,ELECTRA-small (google/electra-small-discriminator),Transformer,Executed,Completed (Full Train Split),Evaluated (Full Fair Test Split),Tesla T4 train / CPU eval,0.906,0.8937,0.923,0.9081,,51.5829,19.39,52.4,13549314.0,19921.0,4981.0,24676.0,2026-12-14 16:15:56 UTC
+deberta,DeBERTa-v3,DeBERTa-v3-small (microsoft/deberta-v3-small),Transformer,Checkpoint Missing,Not Trained (Missing Checkpoint),Checkpoint Missing,,,,,,,,,,,,,,N/A

@@ -365,5 +365,13 @@
       "support": 24676.0
     }
   },
-  "evaluated_at_utc": "2026-12-06T21:23:40.823508+00:00"
+  "evaluated_at_utc": "2026-12-06T21:23:40.823508+00:00",
+  "model_name": "TF-IDF + Logistic Regression (Baseline)",
+  "accuracy": 0.8893,
+  "precision": 0.8907,
+  "recall": 0.8891,
+  "f1": 0.8899,
+  "training_time_seconds": 21.94,
+  "evaluation_samples": 24676,
+  "evaluation_status": "Fully Evaluated"
 }

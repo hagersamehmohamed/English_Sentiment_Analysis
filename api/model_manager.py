@@ -280,17 +280,49 @@ class ModelManager:
             logger.warning("Failed to parse result JSON for %s (%s): %s", key, result_path, exc)
             return None
 
+    def _inspect_training_metadata(self, key: str) -> dict[str, Any]:
+        """Inspect training_config.json / training_args.bin without loading model weights."""
+        model_dir = self.models_dir / key
+        meta: dict[str, Any] = {}
+        cfg_path = model_dir / "training_config.json"
+        if cfg_path.is_file():
+            try:
+                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    meta.update(data)
+            except Exception:
+                pass
+        args_path = model_dir / "training_args.bin"
+        if args_path.is_file():
+            try:
+                import torch
+
+                targs = torch.load(args_path, weights_only=False)
+                if "epochs" not in meta and hasattr(targs, "num_train_epochs"):
+                    meta["epochs"] = int(getattr(targs, "num_train_epochs"))
+                if hasattr(targs, "use_cpu"):
+                    meta["use_cpu"] = bool(getattr(targs, "use_cpu"))
+            except Exception:
+                pass
+        return meta
+
     def _extract_metrics(
         self, result_data: Optional[dict[str, Any]]
     ) -> tuple[Optional[dict[str, float]], Optional[float]]:
-        if not result_data or not isinstance(result_data.get("test_metrics"), dict):
+        if not result_data:
             return None, None
-        raw_metrics = result_data["test_metrics"]
+        raw_metrics = result_data.get("test_metrics")
+        if not isinstance(raw_metrics, dict) and result_data.get("accuracy") is not None:
+            raw_metrics = result_data
+        if not isinstance(raw_metrics, dict):
+            return None, None
         metrics = {
             metric_name: round(float(raw_metrics[metric_name]), 4)
             for metric_name in ("accuracy", "precision", "recall", "f1")
-            if metric_name in raw_metrics
+            if raw_metrics.get(metric_name) is not None
         }
+        if not metrics:
+            return None, None
         inf_ms = result_data.get("inference_ms_per_sample")
         inf_val = round(float(inf_ms), 4) if inf_ms is not None else None
         return metrics, inf_val
@@ -306,36 +338,68 @@ class ModelManager:
             experimental = False
             fair_comparison = evaluated
             status = "available"
+            status_label = "Fully Evaluated" if evaluated else "Not Evaluated"
             evaluation_scope = "Full fair test split (24,676 reviews)" if evaluated else "Artifacts only"
             note = (
-                "Fully evaluated baseline on the 24,676-review test split."
+                "Evaluated on the 24,676-review IMDB test split."
                 if evaluated
-                else "Baseline artifacts verified; evaluation JSON not found."
+                else "Trained baseline loaded; test-set evaluation not yet recorded."
             )
         else:
-            cpu_fallback = bool(result_data.get("cpu_fallback_active")) if result_data else True
-            evaluated = metrics is not None and not cpu_fallback
-            experimental = (result_data is None) or cpu_fallback
-            fair_comparison = (result_data is not None) and (not cpu_fallback)
-            status = "experimental" if experimental else "available"
-            if result_data is None:
-                evaluation_scope = "Experimental CPU-subset model (results JSON missing; not fair-comparable)"
-                note = (
-                    "Experimental CPU-subset model trained on 1,500 samples for 1 epoch. "
-                    "Not a fair-comparison model; full GPU training and evaluation JSON are pending."
-                )
-            elif cpu_fallback:
-                evaluation_scope = str(
-                    result_data.get("evaluation_scope", "CPU subset (not fair-comparable)")
-                )
-                note = (
-                    "Experimental CPU-subset model; not fair-comparable against the full test split."
-                )
+            train_meta = self._inspect_training_metadata(key)
+            if metrics is not None:
+                cpu_fallback = bool(result_data.get("cpu_fallback_active")) if result_data else False
+                evaluated = not cpu_fallback
+                experimental = cpu_fallback
+                fair_comparison = not cpu_fallback
+                status = "experimental" if experimental else "available"
+                status_label = "Experimental (CPU Subset)" if experimental else "Fully Evaluated"
+                if cpu_fallback:
+                    evaluation_scope = str(
+                        result_data.get("evaluation_scope", "Experimental CPU-subset checkpoint")
+                    )
+                    note = "Experimental checkpoint trained on a CPU subset; excluded from full test-set comparison."
+                else:
+                    evaluation_scope = str(
+                        result_data.get("evaluation_scope", "Full fair test split (24,676 reviews)")
+                    )
+                    note = "Evaluated on the 24,676-review IMDB test split."
             else:
-                evaluation_scope = str(
-                    result_data.get("evaluation_scope", "Full fair test split")
+                eval_status_hint = str(result_data.get("evaluation_status", "")) if result_data else ""
+                epochs = train_meta.get("epochs")
+                device_str = str(train_meta.get("device", "")).upper()
+                use_cpu = bool(train_meta.get("use_cpu", False))
+                is_full_gpu_ckpt = (
+                    eval_status_hint in ("Evaluation Pending", "Not Evaluated")
+                    or (
+                        epochs is not None
+                        and int(epochs) >= 3
+                        and (not use_cpu)
+                        and ("CPU" not in device_str)
+                    )
                 )
-                note = "Fully evaluated Transformer model on the shared test split."
+                evaluated = False
+                fair_comparison = False
+                if is_full_gpu_ckpt:
+                    experimental = False
+                    status = "available"
+                    status_label = "Not Evaluated"
+                    dev_label = str(train_meta.get("device") or "GPU")
+                    evaluation_scope = f"Trained checkpoint ({epochs or 3} epochs, {dev_label})"
+                    note = "Trained checkpoint loaded; full test-set evaluation not yet recorded."
+                else:
+                    experimental = True
+                    status = "experimental"
+                    status_label = "Experimental (CPU Subset)"
+                    evaluation_scope = "Experimental CPU-subset checkpoint"
+                    note = "Experimental checkpoint trained on a CPU subset; excluded from full test-set comparison."
+                    logger.info(
+                        "Model '%s' loaded as Experimental (CPU Subset): epochs=%s, use_cpu=%s, device=%s",
+                        key,
+                        epochs,
+                        use_cpu,
+                        device_str or "CPU",
+                    )
 
         return ModelInfo(
             key=key,
@@ -344,6 +408,7 @@ class ModelManager:
             checkpoint=spec.get("checkpoint"),
             model_type=model_type,  # type: ignore[arg-type]
             status=status,  # type: ignore[arg-type]
+            status_label=status_label,
             available=True,
             evaluated=evaluated,
             experimental=experimental,
@@ -363,6 +428,7 @@ class ModelManager:
         result_data = self._read_result_metadata(key)
         metrics, inf_ms = self._extract_metrics(result_data)
         notebook = spec.get("notebook", f"notebooks/{key}.ipynb")
+        logger.info("Model '%s' checkpoint unavailable locally: %s", key, ", ".join(missing_files))
         return ModelInfo(
             key=key,
             display_name=spec["display_name"],
@@ -370,6 +436,7 @@ class ModelManager:
             checkpoint=spec.get("checkpoint"),
             model_type=spec["model_type"],  # type: ignore[arg-type]
             status="missing_checkpoint",
+            status_label="Checkpoint Missing",
             available=False,
             evaluated=metrics is not None,
             experimental=False,
@@ -377,11 +444,7 @@ class ModelManager:
             evaluation_scope="Checkpoint missing locally",
             loaded=False,
             missing_files=missing_files,
-            note=(
-                f"Trained checkpoint not found locally ({', '.join(missing_files)}). "
-                f"Run {notebook} on Google Colab GPU and copy models/{key}/ and "
-                f"docs/results/{key}.json into the project."
-            ),
+            note="Model weights are not available locally.",
             metrics=metrics,
             inference_ms_per_sample=inf_ms,
         )
@@ -611,7 +674,6 @@ class ModelManager:
         prob_pos = float(probs[1])
         sentiment = "Positive" if prob_pos >= prob_neg else "Negative"
         confidence = prob_pos if sentiment == "Positive" else prob_neg
-        warning = info.note if info.experimental else None
 
         return {
             "sentiment": sentiment,
@@ -622,8 +684,9 @@ class ModelManager:
             },
             "model": info.key,
             "model_name": info.display_name,
+            "status_label": info.status_label,
             "experimental": info.experimental,
-            "warning": warning,
+            "warning": None,
             "inference_ms": round(float(elapsed_ms), 3),
         }
 
@@ -676,7 +739,6 @@ class ModelManager:
             {"word": str(word), "weight": round(float(wt), 6)} for word, wt in raw_weights
         ]
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-        warning = info.note if info.experimental else None
 
         return {
             "sentiment": sentiment,
@@ -687,8 +749,9 @@ class ModelManager:
             },
             "model": info.key,
             "model_name": info.display_name,
+            "status_label": info.status_label,
             "experimental": info.experimental,
-            "warning": warning,
+            "warning": None,
             "weights": weights,
             "num_samples": samples,
             "explain_ms": round(float(elapsed_ms), 3),
