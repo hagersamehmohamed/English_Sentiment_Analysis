@@ -508,9 +508,11 @@ def finalize_distilbert_lora_from_colab_outputs(num_lime_samples: int = 80) -> P
     def predict_proba_fn(texts: list[str]) -> np.ndarray:
         return mgr._predict_proba_with_handle(texts, entry.info.model_type, handle, batch_size=16)
 
-    # Scan deterministic slices of test.csv using the actual PEFT model to obtain 4 genuine LIME/error cases
+    # Scan balanced slices of BOTH Negative (0) and Positive (1) reviews in test.csv
     buckets: dict[str, dict[str, Any]] = {}
-    sample_df = df_test.iloc[::25].head(160)
+    neg_slice = df_test[df_test["label"] == 0].iloc[::100].head(100)
+    pos_slice = df_test[df_test["label"] == 1].iloc[::100].head(100)
+    sample_df = pd.concat([neg_slice, pos_slice])
     sample_texts = [clean_review_text(t) or " " for t in sample_df["text"].astype(str).tolist()]
     sample_probs = predict_proba_fn(sample_texts)
     for (idx, row), prob_pair in zip(sample_df.iterrows(), sample_probs):

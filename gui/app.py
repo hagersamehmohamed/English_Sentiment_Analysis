@@ -169,16 +169,91 @@ plt.rcParams.update(
 )
 
 CUSTOM_CSS = """
+:root, .gradio-container, .gradio-container.dark {
+    --body-background-fill: #04070d !important;
+    --background-fill-primary: #0b1221 !important;
+    --background-fill-secondary: #0f172a !important;
+    --block-background-fill: #0d1526 !important;
+    --block-border-color: #1e3a5f !important;
+    --block-label-background-fill: #0f243e !important;
+    --block-label-border-color: #1e3a5f !important;
+    --block-label-text-color: #93c5fd !important;
+    --block-title-text-color: #f8fafc !important;
+    --body-text-color: #e2e8f0 !important;
+    --body-text-color-subdued: #94a3b8 !important;
+    --border-color-primary: #1e3a5f !important;
+    --input-background-fill: #0a1120 !important;
+    --input-border-color: #1e3a5f !important;
+    --button-secondary-background-fill: #0f243e !important;
+    --button-secondary-background-fill-hover: #173558 !important;
+    --button-secondary-border-color: #2563eb55 !important;
+    --button-secondary-text-color: #e2e8f0 !important;
+    --checkbox-background-color: #0a1120 !important;
+    --checkbox-border-color: #1e3a5f !important;
+    --table-even-background-fill: #0b1221 !important;
+    --table-odd-background-fill: #101a2e !important;
+    --table-border-color: #1e3a5f !important;
+}
 .gradio-container {
     background: radial-gradient(circle at top right, #0f2942 0%, #060b14 55%, #04070d 100%) !important;
     color: #e2e8f0 !important;
     font-family: 'Inter', 'Segoe UI', sans-serif !important;
 }
+.gradio-container .prose,
+.gradio-container .prose p,
+.gradio-container .prose h1,
+.gradio-container .prose h2,
+.gradio-container .prose h3,
+.gradio-container .prose h4,
+.gradio-container .prose li,
+.gradio-container .prose strong,
+.gradio-container label,
+.gradio-container span,
+.gradio-container strong {
+    color: #e2e8f0 !important;
+}
+.gradio-container .prose code {
+    background: #0f243e !important;
+    color: #14f1d9 !important;
+    padding: 2px 6px !important;
+    border-radius: 5px !important;
+}
+.gradio-container input,
+.gradio-container textarea,
+.gradio-container select {
+    background: #0a1120 !important;
+    color: #f8fafc !important;
+    border-color: #1e3a5f !important;
+}
+.gradio-container .wrap,
+.gradio-container .secondary-wrap {
+    background: #0a1120 !important;
+    color: #f8fafc !important;
+    border-color: #1e3a5f !important;
+}
+.gradio-container table,
+.gradio-container th,
+.gradio-container td {
+    background-color: #0b1221 !important;
+    color: #e2e8f0 !important;
+    border-color: #1e3a5f !important;
+}
+.gradio-container th {
+    background-color: #0f243e !important;
+    color: #14f1d9 !important;
+    font-weight: 700 !important;
+}
+.gradio-container .plot-container,
+.gradio-container .matplotlib {
+    background: transparent !important;
+    border-color: #1e3a5f !important;
+}
 .dark-card {
-    background: rgba(13, 21, 38, 0.92) !important;
+    background: rgba(13, 21, 38, 0.96) !important;
     border: 1px solid #1e3a5f !important;
     border-radius: 14px !important;
     padding: 14px !important;
+    color: #e2e8f0 !important;
 }
 .analyze-btn {
     background: linear-gradient(90deg, #10b981, #14f1d9) !important;
@@ -187,12 +262,38 @@ CUSTOM_CSS = """
     border: none !important;
     border-radius: 10px !important;
 }
+.analyze-btn span {
+    color: #04131c !important;
+}
 .nav-radio label {
     background: #0d1526 !important;
     border: 1px solid #1e3a5f !important;
     border-radius: 10px !important;
     color: #cbd5e1 !important;
     margin-bottom: 6px !important;
+}
+.nav-radio label.selected {
+    background: #0f2942 !important;
+    border-color: #14f1d9 !important;
+    color: #f8fafc !important;
+}
+.full-figure-img {
+    background: #0b1221 !important;
+    border: 1px solid #1e3a5f !important;
+    border-radius: 10px !important;
+}
+.full-figure-img img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+}
+.full-figure-img .image-container,
+.full-figure-img .image-frame {
+    background: #0b1221 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
 }
 """
 
@@ -308,7 +409,8 @@ def build_dashboard_status_html(
         if str(row["Training Status"]).startswith(("Completed", "Pre-Benchmark"))
     )
     eval_dates = [
-        str(d) for d in df["Evaluation Date"].tolist() if isinstance(d, str) and d != "N/A"
+        str(d) for d in df["Evaluation Date"].tolist()
+        if isinstance(d, str) and d.strip() not in ("", "N/A", "Pending Eval", "Pending")
     ]
     last_eval = max(eval_dates) if eval_dates else "None yet"
 
@@ -328,15 +430,15 @@ def build_dashboard_status_html(
     avail_txt = ", ".join(avail_list) if avail_list else "None"
 
     return f"""
-    <div style="background:#0d1526;border:1px solid #1e3a5f;border-radius:12px;padding:12px;font-size:11.8px;color:#cbd5e1;line-height:1.55;">
-      <div style="color:#14f1d9;font-weight:700;margin-bottom:6px;">Dashboard Status</div>
-      <div>Backend: <strong style="color:{conn_color};">{conn_label}</strong> ({html_lib.escape(api_status)}, {html_lib.escape(device_str)})</div>
-      <div>Clean Reviews: <strong>{n_clean_reviews:,}</strong></div>
-      <div>Models Ready: <strong>{len(avail_list)}/{total_models}</strong> <span style="color:#94a3b8;">({html_lib.escape(avail_txt)})</span></div>
-      <div>Saved Checkpoints: <strong>{trained_count}/{total_models}</strong></div>
-      <div>Fully Trained &amp; Evaluated: <strong style="color:#10b981;">{len(full_eval_rows)}/{total_models}</strong></div>
-      <div>Last Evaluation: <span style="color:#94a3b8;">{html_lib.escape(last_eval)}</span></div>
-      <div>Results Sync: <strong style="color:{sync_color};">{sync_label}</strong></div>
+    <div style="background:#0d1526;border:1px solid #1e3a5f;border-radius:12px;padding:12px;font-size:11.8px;color:#e2e8f0;line-height:1.6;">
+      <div style="color:#14f1d9;font-weight:700;margin-bottom:6px;font-size:13px;">Dashboard Status</div>
+      <div style="color:#e2e8f0;">Backend: <strong style="color:{conn_color};">{conn_label}</strong> <span style="color:#cbd5e1;">({html_lib.escape(api_status)}, {html_lib.escape(device_str)})</span></div>
+      <div style="color:#e2e8f0;">Clean Reviews: <strong style="color:#f8fafc;">{n_clean_reviews:,}</strong></div>
+      <div style="color:#e2e8f0;">Models Ready: <strong style="color:#f8fafc;">{len(avail_list)}/{total_models}</strong> <span style="color:#94a3b8;">({html_lib.escape(avail_txt)})</span></div>
+      <div style="color:#e2e8f0;">Saved Checkpoints: <strong style="color:#f8fafc;">{trained_count}/{total_models}</strong></div>
+      <div style="color:#e2e8f0;">Fully Trained &amp; Evaluated: <strong style="color:#10b981;">{len(full_eval_rows)}/{total_models}</strong></div>
+      <div style="color:#e2e8f0;">Last Evaluation: <span style="color:#cbd5e1;">{html_lib.escape(last_eval)}</span></div>
+      <div style="color:#e2e8f0;">Results Sync: <strong style="color:{sync_color};">{sync_label}</strong></div>
     </div>
     """
 
@@ -781,7 +883,7 @@ def make_lime_fig(
     max_abs = max((abs(v) for v in vals), default=0.05)
     max_abs = max(max_abs, 0.01)
     ax.set_xlim(-max_abs * 1.38, max_abs * 1.38)
-    ax.set_title(title, fontsize=10.5, fontweight="bold", color="#f8fafc")
+    ax.set_title(title, fontsize=9.6, fontweight="bold", color="#f8fafc", pad=8)
     ax.set_xlabel("LIME Weight (+ Positive / - Negative)")
     ax.grid(axis="x", alpha=0.25)
     offset_mag = max_abs * 0.04
@@ -798,7 +900,7 @@ def make_lime_fig(
             fontsize=8.2,
             fontweight="bold",
         )
-    plt.tight_layout()
+    plt.tight_layout(pad=0.9)
     return fig
 
 
@@ -811,7 +913,7 @@ def make_saved_lime_for_model(model_key: Optional[str]):
         short = all_res[model_key].get("short_name", short)
         return make_lime_fig(
             lex.get("weights", []),
-            title=f"Saved LIME Reference ({short}): {lex.get('category', '')}",
+            title=f"LIME ({short})\n{lex.get('category', '')}",
         )
     return make_lime_fig(
         [],
@@ -1079,58 +1181,79 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                                 value="F1-Score",
                                 label="Comparison Metric",
                             )
-                            home_comp_plot = gr.Plot(value=init_comp_fig, label="Model Comparison")
+                            home_comp_plot = gr.Plot(value=init_comp_fig, show_label=False)
                         with gr.Column(scale=1, elem_classes=["dark-card"]):
-                            home_cm_plot = gr.Plot(value=init_cm_fig, label="Selected Model Confusion Matrix")
+                            home_cm_plot = gr.Plot(value=init_cm_fig, show_label=False)
                             home_cm_metrics = gr.HTML(value=init_cm_metrics_html)
                         with gr.Column(scale=1, elem_classes=["dark-card"]):
-                            home_lime_plot = gr.Plot(value=init_lime_fig, label="Explainability (LIME)")
+                            home_lime_plot = gr.Plot(value=init_lime_fig, show_label=False)
 
-                    gr.Markdown(
-                        "#### &#128202; Model Evaluation Gallery — Saved Confusion Matrices &amp; LIME Visualizations\n"
-                        "Genuine test-split Confusion Matrices and LIME word-contribution figures saved under `docs/figures/` alongside live checkpoint status for all 9 models."
+                    gr.HTML(
+                        "<div style='margin-top:8px;padding:6px 4px;'>"
+                        "<div style='font-size:17px;font-weight:800;color:#f8fafc;'>&#128202; Evaluated Models — Complete Confusion Matrices &amp; LIME Visualizations</div>"
+                        "<div style='font-size:12.5px;color:#94a3b8;margin-top:2px;'>Genuine 24,676-review test Confusion Matrices and 4-panel LIME explanations saved under <code>docs/figures/</code>.</div>"
+                        "</div>"
                     )
                     _gallery_entries = get_homepage_visual_gallery_entries()
-                    for _g in _gallery_entries:
+                    _evaluated_entries = [g for g in _gallery_entries if g["evaluated"] and g["cm_path"]]
+                    _pending_entries = [g for g in _gallery_entries if not (g["evaluated"] and g["cm_path"])]
+
+                    for _g in _evaluated_entries:
                         with gr.Group(elem_classes=["dark-card"]):
-                            if _g["evaluated"] and _g["cm_path"]:
-                                gr.Markdown(
-                                    f"**{html_lib.escape(_g['display_name'])}** — "
-                                    f"Accuracy: `{_g['accuracy']:.4f}` | F1-Score: `{_g['f1']:.4f}` | "
-                                    f"TP `{_g['tp']:,}` · TN `{_g['tn']:,}` · FP `{_g['fp']:,}` · FN `{_g['fn']:,}`"
+                            gr.HTML(
+                                "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"
+                                "background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;padding:8px 12px;margin-bottom:8px;color:#e2e8f0;font-size:13px;'>"
+                                f"<div><strong style='color:#14f1d9;font-size:14px;'>{html_lib.escape(_g['display_name'])}</strong></div>"
+                                f"<div style='color:#cbd5e1;'>Accuracy: <strong style='color:#14f1d9;'>{_g['accuracy']:.4f}</strong> &nbsp;|&nbsp; "
+                                f"F1-Score: <strong style='color:#10b981;'>{_g['f1']:.4f}</strong> &nbsp;|&nbsp; "
+                                f"TP <strong>{_g['tp']:,}</strong> · TN <strong>{_g['tn']:,}</strong> · FP <strong>{_g['fp']:,}</strong> · FN <strong>{_g['fn']:,}</strong></div>"
+                                "</div>"
+                            )
+                            with gr.Row(equal_height=False):
+                                gr.Image(
+                                    value=_g["cm_path"],
+                                    type="filepath",
+                                    show_label=False,
+                                    interactive=False,
+                                    buttons=[],
+                                    elem_classes=["full-figure-img"],
+                                    scale=2,
                                 )
-                                with gr.Row():
-                                    gr.Image(
-                                        value=_g["cm_path"],
-                                        type="filepath",
-                                        label=f"{_g['short_name']} — Confusion Matrix (24,676 Test Reviews)",
-                                        interactive=False,
-                                        scale=1,
-                                    )
-                                    gr.Image(
-                                        value=_g["lime_path"],
-                                        type="filepath",
-                                        label=f"{_g['short_name']} — LIME Feature Contributions",
-                                        interactive=False,
-                                        scale=2,
-                                    )
-                            else:
-                                _sz = f"{_g['size_mb']:.2f} MB" if _g["size_mb"] is not None else "Awaiting Weights"
-                                _pr = f"{_g['total_params']:,}" if _g["total_params"] is not None else "Awaiting Weights"
-                                _live_note = (
-                                    "Live `/predict` & `/explain` active on saved checkpoint"
-                                    if "Awaiting Colab" not in _g["training_status"]
-                                    else "Awaiting trained Colab T4 weights"
+                                gr.Image(
+                                    value=_g["lime_path"],
+                                    type="filepath",
+                                    show_label=False,
+                                    interactive=False,
+                                    buttons=[],
+                                    elem_classes=["full-figure-img"],
+                                    scale=3,
                                 )
-                                gr.HTML(
-                                    "<div style='padding:6px 4px;font-size:12.5px;color:#cbd5e1;'>"
-                                    f"<strong>{html_lib.escape(_g['display_name'])}</strong> &nbsp;|&nbsp; "
-                                    f"Training: <strong>{html_lib.escape(_g['training_status'])}</strong> &nbsp;|&nbsp; "
-                                    f"Status: <strong>{html_lib.escape(_g['status'])}</strong> &nbsp;|&nbsp; "
-                                    f"Size: <strong>{_sz}</strong> &nbsp;|&nbsp; Params: <strong>{_pr}</strong>"
-                                    f"<div style='color:#94a3b8;font-size:11.5px;margin-top:3px;'>{_live_note} — 24,676-review Confusion Matrix PNG will appear here once full test evaluation completes (`scripts/evaluate_saved_models.py --models {_g['key']}`).</div>"
-                                    "</div>"
-                                )
+
+                    if _pending_entries:
+                        def _fmt_pending_card(pg: dict[str, Any]) -> str:
+                            sz_str = f"{pg['size_mb']:.2f} MB" if pg["size_mb"] is not None else "Awaiting Weights"
+                            pr_str = f"{pg['total_params']:,}" if pg["total_params"] is not None else "Awaiting Weights"
+                            note_str = (
+                                f"Live <code>/predict</code> &amp; <code>/explain</code> active — run <code>evaluate_saved_models.py --models {html_lib.escape(pg['key'])}</code> on GPU to generate its 24,676-review Confusion Matrix PNG."
+                                if "Awaiting Colab" not in pg["training_status"]
+                                else f"Awaiting Colab T4 weights from notebook for <code>{html_lib.escape(pg['key'])}</code>."
+                            )
+                            return (
+                                "<div style='background:#0a1120;border:1px solid #1e3a5f;border-radius:10px;padding:10px 12px;color:#e2e8f0;font-size:12.5px;'>"
+                                f"<div style='font-weight:700;color:#38bdf8;margin-bottom:4px;'>{html_lib.escape(pg['display_name'])}</div>"
+                                f"<div style='color:#cbd5e1;'>Training: <strong style='color:#f8fafc;'>{html_lib.escape(pg['training_status'])}</strong> &nbsp;|&nbsp; Status: <strong style='color:#f8fafc;'>{html_lib.escape(pg['status'])}</strong></div>"
+                                f"<div style='color:#94a3b8;font-size:11.8px;margin-top:3px;'>Size: <strong style='color:#e2e8f0;'>{sz_str}</strong> &nbsp;|&nbsp; Params: <strong style='color:#e2e8f0;'>{pr_str}</strong></div>"
+                                f"<div style='color:#94a3b8;font-size:11.5px;margin-top:4px;'>{note_str}</div></div>"
+                            )
+
+                        _cards_html = "".join(_fmt_pending_card(pg) for pg in _pending_entries)
+                        gr.HTML(
+                            "<div class='dark-card' style='margin-top:6px;'>"
+                            "<div style='font-size:15px;font-weight:700;color:#f8fafc;margin-bottom:8px;'>Models Awaiting Full 24,676-Review Confusion Matrix Evaluation</div>"
+                            "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;'>"
+                            f"{_cards_html}"
+                            "</div></div>"
+                        )
 
                     gr.HTML(pipeline_html)
 
@@ -1158,7 +1281,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             try_btn = gr.Button("▶ Analyze Review (with LIME)", elem_classes=["analyze-btn"])
                         with gr.Column(scale=2):
                             try_pred_html = gr.HTML(value=init_pred_html)
-                            try_lime_plot = gr.Plot(value=init_lime_fig, label="LIME Reference Weights")
+                            try_lime_plot = gr.Plot(value=init_lime_fig, show_label=False)
                     try_lime_html = gr.HTML(value=init_detail_html, label="LIME Reference Details")
 
                 # --- SECTION C: MODEL COMPARISON ---
@@ -1185,10 +1308,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             label="Efficiency & Scale Metric",
                         )
                     with gr.Row():
-                        comp_plot = gr.Plot(value=init_comp_fig, label="Performance Comparison")
+                        comp_plot = gr.Plot(value=init_comp_fig, show_label=False)
                         comp_eff_plot = gr.Plot(
                             value=make_comparison_fig("Model Size (MB)"),
-                            label="Efficiency & Scale Comparison",
+                            show_label=False,
                         )
 
                 # --- SECTION D: EVALUATION ---
@@ -1208,7 +1331,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                     eval_init_cm_fig, eval_init_metrics_html = make_cm_fig_and_summary(best_key)
                     eval_init_cm_img, eval_init_lime_img = get_eval_figure_paths(best_key)
                     with gr.Row():
-                        eval_cm_plot = gr.Plot(value=eval_init_cm_fig, label="Confusion Matrix")
+                        eval_cm_plot = gr.Plot(value=eval_init_cm_fig, show_label=False)
                         eval_metrics_html = gr.HTML(value=eval_init_metrics_html)
                     eval_img_status_html = gr.HTML(
                         value=(
@@ -1219,20 +1342,24 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             else "<div style='font-size:12px;color:#94a3b8;padding:4px 2px;'>Saved Confusion Matrix PNG pending full 24,676-review evaluation.</div>"
                         )
                     )
-                    with gr.Row():
+                    with gr.Row(equal_height=False):
                         eval_cm_image = gr.Image(
                             value=eval_init_cm_img,
                             type="filepath",
-                            label="Saved Test Confusion Matrix Figure",
+                            show_label=False,
                             interactive=False,
-                            scale=1,
+                            buttons=[],
+                            elem_classes=["full-figure-img"],
+                            scale=2,
                         )
                         eval_lime_image = gr.Image(
                             value=eval_init_lime_img,
                             type="filepath",
-                            label="Saved Test LIME Visualization",
+                            show_label=False,
                             interactive=False,
-                            scale=2,
+                            buttons=[],
+                            elem_classes=["full-figure-img"],
+                            scale=3,
                         )
                     gr.Markdown("#### Classification Report (Per-Class & Averages)")
                     eval_cls_report_df = gr.Dataframe(
@@ -1279,7 +1406,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             xai_live_btn = gr.Button("▶ Run Live LIME Explanation", elem_classes=["analyze-btn"])
                         with gr.Column(scale=2):
                             xai_live_detail = gr.HTML(value=init_detail_html)
-                            xai_live_plot = gr.Plot(value=init_lime_fig, label="Live LIME Word Attributions")
+                            xai_live_plot = gr.Plot(value=init_lime_fig, show_label=False)
                     gr.Markdown("#### Offline Saved Test-Set LIME Reference Examples")
                     xai_choices = [all_res[k]["display_name"] for k, _, _ in MODEL_ORDER if k in all_res]
                     xai_default_choice = (
@@ -1337,7 +1464,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                                 interactive=False,
                             )
                         with gr.Column(scale=2, elem_classes=["dark-card"]):
-                            lora_param_plot = gr.Plot(value=lora_init_fig, label="Trainable Parameter Comparison")
+                            lora_param_plot = gr.Plot(value=lora_init_fig, show_label=False)
 
                 # --- SECTION G: ABOUT PROJECT ---
                 with gr.Group(visible=False) as sec_about:
@@ -1534,28 +1661,6 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             outputs=[sec_home, sec_try, sec_comp, sec_eval, sec_xai, sec_lora, sec_about],
         )
 
-        demo.load(
-            refresh_models_from_api,
-            inputs=[home_model, try_model, xai_live_model, home_metric_radio, comp_metric_sel, comp_eff_sel],
-            outputs=[
-                home_model,
-                try_model,
-                xai_live_model,
-                home_model_notice,
-                try_model_notice,
-                xai_live_notice,
-                sidebar_status_html,
-                home_cm_plot,
-                home_cm_metrics,
-                home_comp_plot,
-                comp_table,
-                comp_plot,
-                comp_eff_plot,
-                lora_summary_html,
-                lora_comp_df,
-                lora_param_plot,
-            ],
-        )
         refresh_btn.click(
             refresh_models_from_api,
             inputs=[home_model, try_model, xai_live_model, home_metric_radio, comp_metric_sel, comp_eff_sel],
@@ -1763,8 +1868,16 @@ def launch_gui(
         "debug": False,
         "prevent_thread_lock": prevent_thread_lock,
     }
-    if "css" in inspect.signature(demo.launch).parameters:
+    launch_params = inspect.signature(demo.launch).parameters
+    if "css" in launch_params:
         launch_kwargs["css"] = CUSTOM_CSS
+    if "theme" in launch_params:
+        launch_kwargs["theme"] = gr.themes.Base(primary_hue="teal", neutral_hue="slate")
+    if "head" in launch_params:
+        launch_kwargs["head"] = (
+            "<script>document.documentElement.classList.add('dark');"
+            "try{localStorage.setItem('theme','dark');}catch(e){}</script>"
+        )
     return demo.launch(**launch_kwargs)
 
 

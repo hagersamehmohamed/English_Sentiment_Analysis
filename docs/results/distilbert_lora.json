@@ -91,12 +91,20 @@
   "evaluated_at_utc": "2026-12-15T13:59:07.919493+00:00",
   "error_examples": [
     {
+      "category": "Correct Positive",
+      "test_index": 13265,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 1.0,
+      "text_snippet": "Most of Kieslowski's films seem like puzzles to me, meant to expand mind and soul. The characters are not very believable, are idealized, are schematic. Nevertheless, the way Kieslowski presents their winding ways through life, their complicated interaction with others, with the universe, with chance or destiny, makes me understand faith, makes me (want to) believe in God. That at some point it all has a meaning, if not to me, then certainly to s..."
+    },
+    {
       "category": "Correct Negative",
-      "test_index": 150,
+      "test_index": 8800,
       "true_label": "Negative",
       "pred_label": "Negative",
       "confidence": 0.9997,
-      "text_snippet": "Unbelievably disappointed. The pace was slow. The characters unbelievable and throughout the film as a whole just let me feel bored and unfulfilled. There was no real plot that could keep you revolving around the film and keep you interested. The heist itself never offered any excitement and didn't seem very well though through. There was not enough depth or background to any character and Laurance Fishbourne's character was one I eagerly awaited..."
+      "text_snippet": "\"The Evil That Men Do\" begins with a truly repellent torture scene, followed, a little later, by graphic verbal descriptions of equally repellent torture methods that the sadistic, heartless villain likes to use. But despite the use of such strictly-for-shock effects, the filmmakers can't really cover up the fact that this is just a dull, low-grade Bronson vehicle. Bronson himself is solid here, but he should have chosen a better script."
     },
     {
       "category": "Incorrect (False Positive)",
@@ -105,55 +113,112 @@
       "pred_label": "Positive",
       "confidence": 0.9999,
       "text_snippet": "Rocketship X-M should be viewed by any serious movie buff for the following reasons: 1) It is one the first -- and the few -- movies not to have a happy ending. Doubtless the effect was more profound in post-World War II America than it would be today, but nonetheless the sad ending adds to the film's message. 2) It is also one of the first movies to deal with space travel in a serious fashion, using space as a valid setting for drama. The lack o..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 14265,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9995,
+      "text_snippet": "I can remember a college professor commenting as to how disturbing this film was, reflecting the apathy of adolescents (this was before Generation \"X\"). In a way, most of us are products of the same consumer culture; these high school kids spend their time drinking, getting high and wondering what to do about the body left on a riverbank. What would they do today? Would things be different?. Some very important questions. There are some excellent..."
     }
   ],
   "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 1.0,
+      "text_snippet": "Most of Kieslowski's films seem like puzzles to me, meant to expand mind and soul. The characters are not very believable, are idealized, are schematic. Nevertheless, the way Kieslowski presents their winding ways through life, their complicated interaction with others, with the universe, with chance or destiny, makes me understand faith, makes me (want to) believe in God. That at some point it all has a meaning, if not to me, then certainly to s...",
+      "weights": [
+        {
+          "word": "someone",
+          "weight": 0.0766
+        },
+        {
+          "word": "point",
+          "weight": -0.0565
+        },
+        {
+          "word": "couleurs",
+          "weight": 0.0521
+        },
+        {
+          "word": "presents",
+          "weight": 0.0482
+        },
+        {
+          "word": "not",
+          "weight": -0.041
+        },
+        {
+          "word": "than",
+          "weight": 0.0403
+        },
+        {
+          "word": "might",
+          "weight": -0.036
+        },
+        {
+          "word": "want",
+          "weight": 0.0297
+        },
+        {
+          "word": "others",
+          "weight": 0.0097
+        },
+        {
+          "word": "way",
+          "weight": 0.0077
+        }
+      ]
+    },
     {
       "category": "Correct Negative",
       "true_label": "Negative",
       "pred_label": "Negative",
       "confidence": 0.9997,
-      "text_snippet": "Unbelievably disappointed. The pace was slow. The characters unbelievable and throughout the film as a whole just let me feel bored and unfulfilled. There was no real plot that could keep you revolving around the film and keep you interested. The heist itself never offered any excitement and didn't seem very well though through. There was not enough depth or background to any character and Laurance Fishbourne's character was one I eagerly awaited...",
+      "text_snippet": "\"The Evil That Men Do\" begins with a truly repellent torture scene, followed, a little later, by graphic verbal descriptions of equally repellent torture methods that the sadistic, heartless villain likes to use. But despite the use of such strictly-for-shock effects, the filmmakers can't really cover up the fact that this is just a dull, low-grade Bronson vehicle. Bronson himself is solid here, but he should have chosen a better script.",
       "weights": [
         {
-          "word": "film",
-          "weight": -0.0717
+          "word": "with",
+          "weight": -0.1743
         },
         {
-          "word": "enough",
-          "weight": -0.0696
+          "word": "methods",
+          "weight": 0.1155
         },
         {
-          "word": "small",
-          "weight": 0.038
+          "word": "a",
+          "weight": -0.1136
         },
         {
-          "word": "bored",
-          "weight": -0.0256
+          "word": "effects",
+          "weight": 0.0884
         },
         {
-          "word": "I",
-          "weight": -0.0246
+          "word": "grade",
+          "weight": -0.0858
         },
         {
-          "word": "didn",
-          "weight": -0.0195
+          "word": "cover",
+          "weight": -0.0689
         },
         {
-          "word": "Columbus",
-          "weight": 0.0072
+          "word": "just",
+          "weight": -0.043
         },
         {
-          "word": "the",
-          "weight": -0.0067
+          "word": "by",
+          "weight": 0.0419
         },
         {
-          "word": "has",
-          "weight": -0.006
+          "word": "But",
+          "weight": 0.029
         },
         {
-          "word": "real",
-          "weight": 0.0026
+          "word": "better",
+          "weight": -0.0259
         }
       ]
     },
@@ -165,44 +230,93 @@
       "text_snippet": "Rocketship X-M should be viewed by any serious movie buff for the following reasons: 1) It is one the first -- and the few -- movies not to have a happy ending. Doubtless the effect was more profound in post-World War II America than it would be today, but nonetheless the sad ending adds to the film's message. 2) It is also one of the first movies to deal with space travel in a serious fashion, using space as a valid setting for drama. The lack o...",
       "weights": [
         {
-          "word": "the",
-          "weight": 0.2508
-        },
-        {
-          "word": "a",
-          "weight": 0.2227
-        },
-        {
-          "word": "Doubtless",
-          "weight": 0.134
-        },
-        {
-          "word": "element",
-          "weight": -0.0618
-        },
-        {
-          "word": "war",
-          "weight": -0.0581
+          "word": "first",
+          "weight": 0.4549
         },
         {
           "word": "it",
-          "weight": 0.0533
+          "weight": 0.2068
         },
         {
-          "word": "grasshoppers",
-          "weight": -0.0439
+          "word": "starkly",
+          "weight": 0.1604
         },
         {
-          "word": "frankly",
-          "weight": -0.0436
+          "word": "a",
+          "weight": 0.1315
         },
         {
-          "word": "deal",
-          "weight": -0.0336
+          "word": "serious",
+          "weight": -0.1176
         },
         {
-          "word": "first",
-          "weight": 0.0164
+          "word": "space",
+          "weight": -0.088
+        },
+        {
+          "word": "Martian",
+          "weight": -0.0673
+        },
+        {
+          "word": "lack",
+          "weight": -0.0652
+        },
+        {
+          "word": "following",
+          "weight": 0.0538
+        },
+        {
+          "word": "sad",
+          "weight": 0.0526
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9995,
+      "text_snippet": "I can remember a college professor commenting as to how disturbing this film was, reflecting the apathy of adolescents (this was before Generation \"X\"). In a way, most of us are products of the same consumer culture; these high school kids spend their time drinking, getting high and wondering what to do about the body left on a riverbank. What would they do today? Would things be different?. Some very important questions. There are some excellent...",
+      "weights": [
+        {
+          "word": "dirt",
+          "weight": -0.2938
+        },
+        {
+          "word": "no",
+          "weight": -0.2385
+        },
+        {
+          "word": "college",
+          "weight": -0.2169
+        },
+        {
+          "word": "these",
+          "weight": 0.1861
+        },
+        {
+          "word": "in",
+          "weight": 0.1448
+        },
+        {
+          "word": "class",
+          "weight": -0.1315
+        },
+        {
+          "word": "her",
+          "weight": 0.1086
+        },
+        {
+          "word": "I",
+          "weight": -0.0764
+        },
+        {
+          "word": "dysfunctional",
+          "weight": 0.0168
+        },
+        {
+          "word": "what",
+          "weight": 0.0009
         }
       ]
     }
