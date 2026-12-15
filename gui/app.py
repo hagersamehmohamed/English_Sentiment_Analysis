@@ -218,7 +218,7 @@ CUSTOM_CSS = """
     padding: 2px 6px !important;
     border-radius: 5px !important;
 }
-.gradio-container input,
+.gradio-container input:not([type="radio"]):not([type="checkbox"]),
 .gradio-container textarea,
 .gradio-container select {
     background: #0a1120 !important;
@@ -274,8 +274,41 @@ CUSTOM_CSS = """
 }
 .nav-radio label.selected {
     background: #0f2942 !important;
-    border-color: #14f1d9 !important;
+    border-color: #10b981 !important;
     color: #f8fafc !important;
+}
+.nav-radio input[type="radio"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    border-radius: 50% !important;
+    background: #0a1120 !important;
+    background-image: none !important;
+    border: 2px solid #475569 !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+}
+.nav-radio input[type="radio"]:checked,
+.nav-radio input[type="radio"]:checked:hover,
+.nav-radio input[type="radio"]:checked:focus {
+    background: #10b981 !important;
+    background-color: #10b981 !important;
+    background-image: none !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
+}
+.nav-radio input[type="radio"]:checked::after {
+    content: "" !important;
+    width: 6px !important;
+    height: 6px !important;
+    background-color: #ecfdf5 !important;
+    border-radius: 50% !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
 }
 .full-figure-img {
     background: #0b1221 !important;
