@@ -1,0 +1,42 @@
+ README.md                                          |    30 [32m+[m[31m-[m
+ api/model_manager.py                               |   133 [32m+[m[31m-[m
+ api/schemas.py                                     |     3 [32m+[m
+ artifacts/model_comparison.csv                     |    12 [32m+[m[31m-[m
+ artifacts/model_comparison.json                    |   196 [32m+[m[31m-[m
+ artifacts/training_summary.md                      |    12 [32m+[m[31m-[m
+ docs/FINAL_SUBMISSION_AUDIT.md                     |   117 [32m+[m[31m-[m
+ .../lime_distilbert_correct_negative.html          | 37113 [32m+++++++++++++++++++[m
+ .../lime_distilbert_correct_positive.html          | 37113 [32m+++++++++++++++++++[m
+ .../lime_distilbert_incorrect_false_negative.html  | 37113 [32m+++++++++++++++++++[m
+ .../lime_distilbert_incorrect_false_positive.html  | 37113 [32m+++++++++++++++++++[m
+ .../lime_electra_correct_negative.html             | 37113 [32m+++++++++++++++++++[m
+ .../lime_electra_correct_positive.html             | 37113 [32m+++++++++++++++++++[m
+ .../lime_electra_incorrect_false_negative.html     | 37113 [32m+++++++++++++++++++[m
+ .../lime_electra_incorrect_false_positive.html     | 37113 [32m+++++++++++++++++++[m
+ docs/figures/cm_distilbert.png                     |   Bin [31m0[m -> [32m21782[m bytes
+ docs/figures/cm_electra.png                        |   Bin [31m0[m -> [32m29902[m bytes
+ docs/figures/lime_distilbert_examples.png          |   Bin [31m0[m -> [32m88426[m bytes
+ docs/figures/lime_electra_examples.png             |   Bin [31m0[m -> [32m154847[m bytes
+ docs/figures/model_accuracy_comparison.png         |   Bin [31m49800[m -> [32m49859[m bytes
+ docs/figures/model_comparison_summary.png          |   Bin [31m83710[m -> [32m86736[m bytes
+ docs/figures/model_f1_comparison.png               |   Bin [31m48815[m -> [32m48908[m bytes
+ docs/figures/model_inference_speed_comparison.png  |   Bin [31m51841[m -> [32m53598[m bytes
+ docs/figures/model_parameters_comparison.png       |   Bin [31m51005[m -> [32m51435[m bytes
+ docs/figures/model_precision_comparison.png        |   Bin [31m48446[m -> [32m48928[m bytes
+ docs/figures/model_recall_comparison.png           |   Bin [31m47503[m -> [32m47865[m bytes
+ docs/figures/model_size_comparison.png             |   Bin [31m48674[m -> [32m48366[m bytes
+ docs/figures/model_training_time_comparison.png    |   Bin [31m48934[m -> [32m49081[m bytes
+ docs/model_comparison.csv                          |    12 [32m+[m[31m-[m
+ docs/results/albert.json                           |    24 [32m+[m
+ docs/results/bert.json                             |    24 [32m+[m
+ docs/results/distilbert.json                       |   330 [32m+[m
+ docs/results/electra.json                          |   356 [32m+[m
+ docs/results/roberta.json                          |    24 [32m+[m
+ docs/results/tfidf_logreg.json                     |    10 [32m+[m[31m-[m
+ gui/api_client.py                                  |     2 [32m+[m[31m-[m
+ gui/app.py                                         |   257 [32m+[m[31m-[m
+ scripts/evaluate_comparison.py                     |   132 [32m+[m[31m-[m
+ scripts/evaluate_saved_models.py                   |   633 [32m+[m
+ tests/test_api.py                                  |   154 [32m+[m[31m-[m
+ tests/test_gui_integration.py                      |   119 [32m+[m[31m-[m
+ 41 files changed, 299067 insertions(+), 417 deletions(-)
