@@ -1313,6 +1313,16 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             value=make_comparison_fig("Model Size (MB)"),
                             show_label=False,
                         )
+                    _comp_sum_img = FIGURES_DIR / "model_comparison_summary.png"
+                    if _comp_sum_img.is_file():
+                        gr.Image(
+                            value=str(_comp_sum_img),
+                            type="filepath",
+                            show_label=False,
+                            interactive=False,
+                            buttons=[],
+                            elem_classes=["full-figure-img"],
+                        )
 
                 # --- SECTION D: EVALUATION ---
                 with gr.Group(visible=False) as sec_eval:
@@ -1348,6 +1358,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             type="filepath",
                             show_label=False,
                             interactive=False,
+                            visible=bool(eval_init_cm_img),
                             buttons=[],
                             elem_classes=["full-figure-img"],
                             scale=2,
@@ -1357,6 +1368,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             type="filepath",
                             show_label=False,
                             interactive=False,
+                            visible=bool(eval_init_lime_img),
                             buttons=[],
                             elem_classes=["full-figure-img"],
                             scale=3,
@@ -1449,7 +1461,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                         else make_lime_fig([])
                     )
                     xai_info_html = gr.HTML(value=_init_xai_info)
-                    xai_plot = gr.Plot(value=_init_xai_fig)
+                    xai_plot = gr.Plot(value=_init_xai_fig, show_label=False)
 
                 # --- SECTION F: LORA VS FULL FINE-TUNING ---
                 lora_init_html, lora_init_rows, lora_init_fig = build_lora_comparison_view()
@@ -1465,6 +1477,29 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             )
                         with gr.Column(scale=2, elem_classes=["dark-card"]):
                             lora_param_plot = gr.Plot(value=lora_init_fig, show_label=False)
+                    _lora_plots_dir = LORA_COMP_DIR / "plots"
+                    _lora_plot_files = [
+                        _lora_plots_dir / "lora_vs_full_accuracy.png",
+                        _lora_plots_dir / "lora_vs_full_f1.png",
+                        _lora_plots_dir / "lora_vs_full_training_time.png",
+                        _lora_plots_dir / "lora_vs_full_inference_time.png",
+                        _lora_plots_dir / "lora_vs_full_model_size.png",
+                        _lora_plots_dir / "lora_vs_full_trainable_params.png",
+                    ]
+                    _existing_lora_plots = [p for p in _lora_plot_files if p.is_file()]
+                    if _existing_lora_plots:
+                        gr.Markdown("#### Saved Colab T4 Comparison Figures (Full Fine-Tuning vs. LoRA)")
+                        for _start in range(0, len(_existing_lora_plots), 3):
+                            with gr.Row(equal_height=False):
+                                for _lp in _existing_lora_plots[_start : _start + 3]:
+                                    gr.Image(
+                                        value=str(_lp),
+                                        type="filepath",
+                                        show_label=False,
+                                        interactive=False,
+                                        buttons=[],
+                                        elem_classes=["full-figure-img"],
+                                    )
 
                 # --- SECTION G: ABOUT PROJECT ---
                 with gr.Group(visible=False) as sec_about:
@@ -1486,6 +1521,26 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                     - **Bonus Features**: FastAPI backend (`{html_lib.escape(client.base_url)}`), Gradio dashboard, Real-Time NLP live prediction while typing, and LoRA (PEFT) vs Full Fine-Tuning comparison (`notebooks/08_LoRA_vs_Full_Fine_Tuning.ipynb`).
                     """
                     )
+                    _eda_files = [
+                        p
+                        for p in (
+                            FIGURES_DIR / "eda_class_distribution.png",
+                            FIGURES_DIR / "eda_review_lengths.png",
+                        )
+                        if p.is_file()
+                    ]
+                    if _eda_files:
+                        gr.Markdown("#### Dataset Exploratory Data Analysis (IMDB 50K Clean Split)")
+                        with gr.Row(equal_height=False):
+                            for _ep in _eda_files:
+                                gr.Image(
+                                    value=str(_ep),
+                                    type="filepath",
+                                    show_label=False,
+                                    interactive=False,
+                                    buttons=[],
+                                    elem_classes=["full-figure-img"],
+                                )
 
         realtime_lock = threading.Lock()
         realtime_state = {"seq": 0}
@@ -1807,7 +1862,8 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             else:
                 img_status = (
                     "<div style='font-size:12px;color:#94a3b8;padding:4px 2px;'>"
-                    f"Full 24,676-review Confusion Matrix PNG for <strong>{html_lib.escape(short_nm)}</strong> is pending full evaluation (`scripts/evaluate_saved_models.py --models {html_lib.escape(str(mkey or ''))}`)."
+                    f"Full 24,676-review Confusion Matrix PNG for <strong>{html_lib.escape(short_nm)}</strong> is pending full evaluation "
+                    f"(<code>scripts/evaluate_saved_models.py --models {html_lib.escape(str(mkey or ''))}</code>)."
                     "</div>"
                 )
             cls_rows = build_classification_report_rows(mkey)
@@ -1819,7 +1875,15 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             ]
             if not errs:
                 errs = [["Pending Evaluation", "Pending", "Pending", "Pending", f"Run full test evaluation for {short_nm} to populate real error examples."]]
-            return fig, mhtml, img_status, cm_img, lime_img, cls_rows, errs
+            return (
+                fig,
+                mhtml,
+                img_status,
+                gr.update(value=cm_img, visible=bool(cm_img)),
+                gr.update(value=lime_img, visible=bool(lime_img)),
+                cls_rows,
+                errs,
+            )
 
         eval_dropdown.change(
             update_eval_view,
@@ -1878,6 +1942,13 @@ def launch_gui(
             "<script>document.documentElement.classList.add('dark');"
             "try{localStorage.setItem('theme','dark');}catch(e){}</script>"
         )
+    if "allowed_paths" in launch_params:
+        launch_kwargs["allowed_paths"] = [
+            str(PROJECT_ROOT),
+            str(DOCS_DIR),
+            str(FIGURES_DIR),
+            str(LORA_COMP_DIR),
+        ]
     return demo.launch(**launch_kwargs)
 
 
