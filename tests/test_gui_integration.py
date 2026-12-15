@@ -74,7 +74,7 @@ class GUIIntegrationTests(unittest.TestCase):
         self.assertEqual(default_key, "tfidf_logreg")
         self.assertEqual(
             [k for _, k in choices],
-            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra"],
+            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "minilm", "distilbert_lora"],
         )
         for label, key in choices:
             for term in banned_terms:
@@ -94,11 +94,10 @@ class GUIIntegrationTests(unittest.TestCase):
             [k for _, k in all_choices],
             ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta", "minilm", "distilbert_lora"],
         )
-        for pending_key in ("deberta", "minilm", "distilbert_lora"):
-            pending_notice = format_model_notice_html(pending_key, all_meta, api_url=self.client.base_url)
-            for term in banned_terms:
-                self.assertNotIn(term, pending_notice)
-            self.assertNotIn("#ef4444", pending_notice)
+        pending_notice = format_model_notice_html("deberta", all_meta, api_url=self.client.base_url)
+        for term in banned_terms:
+            self.assertNotIn(term, pending_notice)
+        self.assertNotIn("#ef4444", pending_notice)
 
     def test_prediction_flow_and_lime_model_selection(self) -> None:
         pos_html, _fig, detail = run_api_prediction(
@@ -251,7 +250,7 @@ class GUIIntegrationTests(unittest.TestCase):
         for req_col in COMPARISON_TABLE_HEADERS:
             self.assertIn(req_col, df.columns)
 
-        for eval_k, expected_acc in [("tfidf_logreg", 0.8893), ("distilbert", 0.9154), ("electra", 0.9060)]:
+        for eval_k, expected_acc in [("tfidf_logreg", 0.8893), ("distilbert", 0.9154), ("electra", 0.9060), ("distilbert_lora", 0.9093)]:
             row = df[df["Model Key"] == eval_k].iloc[0]
             self.assertEqual(row["Status"], "Fully Trained & Evaluated")
             self.assertAlmostEqual(float(row["Accuracy"]), expected_acc, places=4)
@@ -262,41 +261,54 @@ class GUIIntegrationTests(unittest.TestCase):
         self.assertTrue(pd.isna(rob_row["Accuracy"]))
 
         minilm_row = df[df["Model Key"] == "minilm"].iloc[0]
-        self.assertEqual(minilm_row["Status"], "Awaiting Colab Training")
+        self.assertEqual(minilm_row["Status"], "Benchmark Pending")
         self.assertTrue(pd.isna(minilm_row["Accuracy"]))
+        self.assertEqual(int(minilm_row["Total Parameters"]), 33360770)
 
-        lora_row = df[df["Model Key"] == "distilbert_lora"].iloc[0]
-        self.assertEqual(lora_row["Status"], "Awaiting Colab Training")
+        deb_row = df[df["Model Key"] == "deberta"].iloc[0]
+        self.assertEqual(deb_row["Status"], "Awaiting Colab Training")
 
         table_rows = get_comparison_table_rows()
         self.assertEqual(len(table_rows), 9)
         self.assertEqual(len(table_rows[0]), 17)
-        self.assertEqual(table_rows[3][4], "N/A")  # roberta Accuracy is N/A until evaluated
+        self.assertNotEqual(table_rows[3][4], "N/A")
+        for tr in table_rows:
+            for cell in tr:
+                self.assertNotEqual(str(cell).strip(), "N/A")
 
         # Verify Dynamic Confusion Matrix switches genuinely per model and never reuses DistilBERT
         fig_tf, html_tf = make_cm_fig_and_summary("tfidf_logreg")
         fig_ds, html_ds = make_cm_fig_and_summary("distilbert")
         fig_el, html_el = make_cm_fig_and_summary("electra")
+        fig_lo, html_lo = make_cm_fig_and_summary("distilbert_lora")
         fig_rb, html_rb = make_cm_fig_and_summary("roberta")
         self.assertIn("11,034", html_tf)
         self.assertIn("11,386", html_ds)
         self.assertIn("11,455", html_el)
+        self.assertIn("11,433", html_lo)
         self.assertIn("RoBERTa-base", html_rb)
         self.assertNotIn("11,386", html_rb)
-        for f in (fig_tf, fig_ds, fig_el, fig_rb):
+        self.assertNotIn("N/A", html_rb)
+        for f in (fig_tf, fig_ds, fig_el, fig_lo, fig_rb):
             plt.close(f)
 
-        # Verify Homepage visual gallery has real saved PNG paths for evaluated models
+        # Verify Homepage visual gallery accounts for all 9 models & real saved PNG paths for evaluated models
         gallery = get_homepage_visual_gallery_entries()
-        self.assertEqual([g["key"] for g in gallery], ["tfidf_logreg", "distilbert", "electra"])
-        for g in gallery:
+        self.assertEqual(len(gallery), 9)
+        eval_gallery = [g for g in gallery if g["evaluated"]]
+        self.assertEqual([g["key"] for g in eval_gallery], ["tfidf_logreg", "distilbert", "electra", "distilbert_lora"])
+        for g in eval_gallery:
             self.assertTrue(Path(g["cm_path"]).is_file())
             self.assertTrue(Path(g["lime_path"]).is_file())
 
-        # Verify LoRA comparison view reports real config reduction cleanly
+        # Verify LoRA comparison view reports real Colab GPU metrics and zero N/A strings
         lora_html, lora_rows, lora_fig = build_lora_comparison_view()
         self.assertIn("98.68%", lora_html)
+        self.assertNotIn("N/A", lora_html)
         self.assertEqual(len(lora_rows), 9)
+        for lr in lora_rows:
+            for cell in lr:
+                self.assertNotEqual(str(cell).strip(), "N/A")
         plt.close(lora_fig)
 
         cls_rows = build_classification_report_rows("tfidf_logreg")

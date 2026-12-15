@@ -32,27 +32,27 @@ class SentimentAPITests(unittest.TestCase):
         self.assertIn("application/json", resp.headers.get("content-type", ""))
         data = resp.json()
         self.assertEqual(data["status"], "ok")
-        self.assertEqual(data["models_loaded"], 6)
+        self.assertEqual(data["models_loaded"], 8)
         self.assertEqual(
             data["available_models"],
-            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra"],
+            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "minilm", "distilbert_lora"],
         )
 
     def test_models_listing_availability_vs_evaluation(self) -> None:
         resp = self.client.get("/models")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(data["count"], 6)
+        self.assertEqual(data["count"], 8)
         self.assertEqual(data["default_model"], "tfidf_logreg")
 
         by_key = {m["key"]: m for m in data["models"]}
         self.assertEqual(
             set(by_key.keys()),
-            {"tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra"},
+            {"tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "minilm", "distilbert_lora"},
         )
         self.assertNotIn("deberta", by_key)
 
-        for eval_key in ("tfidf_logreg", "distilbert", "electra"):
+        for eval_key in ("tfidf_logreg", "distilbert", "electra", "distilbert_lora"):
             m = by_key[eval_key]
             self.assertEqual(m["status"], "available")
             self.assertEqual(m["status_label"], "Fully Trained & Evaluated")
@@ -71,7 +71,7 @@ class SentimentAPITests(unittest.TestCase):
         self.assertTrue(bert["experimental"])
         self.assertFalse(bert["fair_comparison"])
 
-        for pending_eval_key in ("roberta", "albert"):
+        for pending_eval_key in ("roberta", "albert", "minilm"):
             pm = by_key[pending_eval_key]
             self.assertEqual(pm["status"], "available")
             self.assertEqual(pm["status_label"], "Ready for Inference")
@@ -91,13 +91,12 @@ class SentimentAPITests(unittest.TestCase):
             list(by_key.keys()),
             ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta", "minilm", "distilbert_lora"],
         )
-        for missing_key in ("deberta", "minilm", "distilbert_lora"):
-            item = by_key[missing_key]
-            self.assertEqual(item["status"], "missing_checkpoint")
-            self.assertEqual(item["status_label"], "Awaiting Colab Weights")
-            self.assertFalse(item["available"])
-            self.assertFalse(item["loaded"])
-            self.assertTrue(item["missing_files"])
+        item = by_key["deberta"]
+        self.assertEqual(item["status"], "missing_checkpoint")
+        self.assertEqual(item["status_label"], "Awaiting Colab Weights")
+        self.assertFalse(item["available"])
+        self.assertFalse(item["loaded"])
+        self.assertTrue(item["missing_files"])
 
     def test_explain_endpoint_live_lime_across_models(self) -> None:
         tfidf_resp = self.client.post(
@@ -187,6 +186,8 @@ class SentimentAPITests(unittest.TestCase):
             ("roberta", False),
             ("albert", False),
             ("electra", False),
+            ("minilm", False),
+            ("distilbert_lora", False),
         ):
             pos_resp = self.client.post("/predict", json={"text": pos_text, "model": mkey})
             self.assertEqual(pos_resp.status_code, 200, msg=f"Failed positive predict for {mkey}")
@@ -210,7 +211,7 @@ class SentimentAPITests(unittest.TestCase):
             self.assertIsNone(neg_data["warning"], msg=mkey)
 
     def test_predict_invalid_and_unavailable_model_names(self) -> None:
-        for bad_model in ("deberta", "minilm", "distilbert_lora", "nonexistent"):
+        for bad_model in ("deberta", "nonexistent"):
             resp = self.client.post(
                 "/predict",
                 json={"text": "Nice film.", "model": bad_model},
@@ -221,7 +222,7 @@ class SentimentAPITests(unittest.TestCase):
             self.assertEqual(data["error"], "model_not_available")
             self.assertEqual(
                 data["available_models"],
-                ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra"],
+                ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "minilm", "distilbert_lora"],
             )
 
         empty_model_resp = self.client.post(

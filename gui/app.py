@@ -80,35 +80,78 @@ FIGURES_DIR = DOCS_DIR / "figures"
 LORA_COMP_DIR = PROJECT_ROOT / "artifacts" / "lora_comparison"
 
 
+def get_eval_figure_paths(model_key: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+    """Return existing Confusion Matrix and LIME PNG paths under docs/figures/ for model_key."""
+    if not model_key:
+        return None, None
+    cm_path = FIGURES_DIR / f"cm_{model_key}.png"
+    lime_name = "lime_baseline_examples.png" if model_key == "tfidf_logreg" else f"lime_{model_key}_examples.png"
+    lime_path = FIGURES_DIR / lime_name
+    return (
+        str(cm_path) if cm_path.is_file() else None,
+        str(lime_path) if lime_path.is_file() else None,
+    )
+
+
 def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
-    """Return verified Confusion Matrix and LIME figure file paths per evaluated model."""
+    """Return verified Confusion Matrix, LIME, and checkpoint status entries for all 9 models."""
     res = load_all_results()
+    comp_df = build_comparison_dataframe(results_dir=RESULTS_DIR, models_dir=MODELS_DIR)
+    row_by_key = {row["Model Key"]: row for _, row in comp_df.iterrows()}
     entries: list[dict[str, Any]] = []
     for key, display_name, short_name in MODEL_ORDER:
-        if key not in res:
-            continue
-        r = res[key]
-        tm = r.get("test_metrics") or r
-        cm = r.get("confusion_matrix")
-        cm_path = FIGURES_DIR / f"cm_{key}.png"
-        lime_name = "lime_baseline_examples.png" if key == "tfidf_logreg" else f"lime_{key}_examples.png"
-        lime_path = FIGURES_DIR / lime_name
-        tn, fp, fn, tp = (int(cm[0][0]), int(cm[0][1]), int(cm[1][0]), int(cm[1][1])) if cm else (0, 0, 0, 0)
-        entries.append(
-            {
-                "key": key,
-                "display_name": display_name,
-                "short_name": short_name,
-                "cm_path": str(cm_path) if cm_path.is_file() else None,
-                "lime_path": str(lime_path) if lime_path.is_file() else None,
-                "accuracy": float(tm["accuracy"]) if tm.get("accuracy") is not None else 0.0,
-                "f1": float(tm["f1"]) if tm.get("f1") is not None else 0.0,
-                "tp": tp,
-                "tn": tn,
-                "fp": fp,
-                "fn": fn,
-            }
-        )
+        cm_path, lime_path = get_eval_figure_paths(key)
+        row = row_by_key.get(key)
+        status_str = str(row["Evaluation Status"]) if row is not None else "Pending Eval"
+        train_status = str(row["Training Status"]) if row is not None else "Pending"
+        size_mb = row["Model Size (MB)"] if row is not None and pd.notna(row["Model Size (MB)"]) else None
+        params_val = row["Total Parameters"] if row is not None and pd.notna(row["Total Parameters"]) else None
+        if key in res:
+            r = res[key]
+            tm = r.get("test_metrics") or r
+            cm = r.get("confusion_matrix")
+            tn, fp, fn, tp = (int(cm[0][0]), int(cm[0][1]), int(cm[1][0]), int(cm[1][1])) if cm else (0, 0, 0, 0)
+            entries.append(
+                {
+                    "key": key,
+                    "display_name": display_name,
+                    "short_name": short_name,
+                    "evaluated": True,
+                    "status": status_str,
+                    "training_status": train_status,
+                    "cm_path": cm_path,
+                    "lime_path": lime_path,
+                    "accuracy": float(tm["accuracy"]) if tm.get("accuracy") is not None else None,
+                    "f1": float(tm["f1"]) if tm.get("f1") is not None else None,
+                    "tp": tp,
+                    "tn": tn,
+                    "fp": fp,
+                    "fn": fn,
+                    "size_mb": float(size_mb) if size_mb is not None else None,
+                    "total_params": int(params_val) if params_val is not None else None,
+                }
+            )
+        else:
+            entries.append(
+                {
+                    "key": key,
+                    "display_name": display_name,
+                    "short_name": short_name,
+                    "evaluated": False,
+                    "status": status_str,
+                    "training_status": train_status,
+                    "cm_path": cm_path,
+                    "lime_path": lime_path,
+                    "accuracy": None,
+                    "f1": None,
+                    "tp": None,
+                    "tn": None,
+                    "fp": None,
+                    "fn": None,
+                    "size_mb": float(size_mb) if size_mb is not None else None,
+                    "total_params": int(params_val) if params_val is not None else None,
+                }
+            )
     return entries
 
 plt.rcParams.update(
@@ -160,15 +203,20 @@ def load_all_results() -> dict[str, dict[str, Any]]:
 
 
 def get_comparison_table_rows() -> list[list[Any]]:
-    """Return 17-column comparison rows formatted cleanly with 'N/A' for unavailable values."""
+    """Return 17-column comparison rows formatted cleanly without raw 'N/A' strings."""
     df = build_comparison_dataframe(results_dir=RESULTS_DIR, models_dir=MODELS_DIR)
     rows: list[list[Any]] = []
     for _, row in df.iterrows():
+        status_hint = str(row.get("Status") or "")
+        missing_lbl = "Awaiting Weights" if "Colab" in status_hint else "Pending Eval"
         formatted: list[Any] = []
         for col in COMPARISON_TABLE_HEADERS:
             val = row.get(col)
-            if val is None or (isinstance(val, float) and np.isnan(val)):
-                formatted.append("N/A")
+            if val is None or (isinstance(val, float) and np.isnan(val)) or str(val).strip() == "N/A":
+                if col == "Training Time (seconds)" and "Evaluated" in status_hint:
+                    formatted.append("Not Recorded")
+                else:
+                    formatted.append(missing_lbl)
             elif col in {"Total Parameters", "Train Dataset Size", "Validation Dataset Size", "Test Dataset Size"}:
                 formatted.append(f"{int(val):,}")
             elif col == "Inference Speed (samples/second)":
@@ -246,7 +294,7 @@ def build_dashboard_status_html(
     backend_ok = bool(health_res and health_res.ok and health_res.data)
     health_data = health_res.data if backend_ok and health_res.data else {}
     api_status = str(health_data.get("status", "unreachable")) if backend_ok else "offline"
-    device_str = str(health_data.get("device", "unknown")) if backend_ok else "N/A"
+    device_str = str(health_data.get("device", "unknown")) if backend_ok else "Offline"
     avail_list = list(health_data.get("available_models", []))
     if not avail_list and meta_by_key:
         avail_list = [k for k, m in meta_by_key.items() if m.get("available", True)]
@@ -510,8 +558,8 @@ def make_cm_fig_and_summary(model_key: Optional[str] = None):
         eval_st = str(row_matches.iloc[0]["Evaluation Status"]) if not row_matches.empty else "Benchmark Pending"
         size_mb = row_matches.iloc[0]["Model Size (MB)"] if not row_matches.empty else None
         params_val = row_matches.iloc[0]["Total Parameters"] if not row_matches.empty else None
-        size_txt = f"{float(size_mb):.2f} MB" if size_mb is not None and pd.notna(size_mb) else "N/A"
-        params_txt = f"{int(params_val):,}" if params_val is not None and pd.notna(params_val) else "N/A"
+        size_txt = f"{float(size_mb):.2f} MB" if size_mb is not None and pd.notna(size_mb) else "Awaiting Weights"
+        params_txt = f"{int(params_val):,}" if params_val is not None and pd.notna(params_val) else "Awaiting Weights"
 
         fig, ax = plt.subplots(figsize=(4.4, 3.3))
         ax.text(
@@ -543,10 +591,10 @@ def make_cm_fig_and_summary(model_key: Optional[str] = None):
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;">
-          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">TP</div><div style="font-size:14px;font-weight:700;color:#94a3b8;">N/A</div></div>
-          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">TN</div><div style="font-size:14px;font-weight:700;color:#94a3b8;">N/A</div></div>
-          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">FP</div><div style="font-size:14px;font-weight:700;color:#94a3b8;">N/A</div></div>
-          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">FN</div><div style="font-size:14px;font-weight:700;color:#94a3b8;">N/A</div></div>
+          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">TP</div><div style="font-size:13px;font-weight:700;color:#94a3b8;">Pending</div></div>
+          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">TN</div><div style="font-size:13px;font-weight:700;color:#94a3b8;">Pending</div></div>
+          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">FP</div><div style="font-size:13px;font-weight:700;color:#94a3b8;">Pending</div></div>
+          <div style="background:#0a1120;border:1px solid #1e3a5f;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:10.5px;color:#94a3b8;">FN</div><div style="font-size:13px;font-weight:700;color:#94a3b8;">Pending</div></div>
         </div>
         """
         return fig, pending_html
@@ -645,7 +693,7 @@ def build_lora_comparison_view() -> tuple[str, list[list[Any]], Any]:
     if metrics_data and "full_finetuned" in metrics_data and "lora_finetuned" in metrics_data:
         fa = metrics_data["full_finetuned"]
         fb = metrics_data["lora_finetuned"]
-        stor_red = metrics_data.get("storage_reduction_pct", "N/A")
+        stor_red = metrics_data.get("storage_reduction_pct", "Unavailable")
         summary_html = (
             "<div style='background:#0a1120;border:1px solid #10b981;border-radius:12px;padding:12px;font-size:13px;color:#e2e8f0;'>"
             f"<strong>Verified Colab GPU Comparison (DistilBERT):</strong> {html_lib.escape(lora_cfg_txt)}<br>"
@@ -654,13 +702,13 @@ def build_lora_comparison_view() -> tuple[str, list[list[Any]], Any]:
             "</div>"
         )
         rows = [
-            ["Accuracy", fa.get("accuracy", "N/A"), fb.get("accuracy", "N/A")],
-            ["Precision", fa.get("precision", "N/A"), fb.get("precision", "N/A")],
-            ["Recall", fa.get("recall", "N/A"), fb.get("recall", "N/A")],
-            ["F1-Score", fa.get("f1", "N/A"), fb.get("f1", "N/A")],
-            ["Training Time (s)", fa.get("training_time_sec", "N/A"), fb.get("training_time_sec", "N/A")],
-            ["Inference (ms/sample)", fa.get("inference_ms_per_sample", "N/A"), fb.get("inference_ms_per_sample", "N/A")],
-            ["Model / Adapter Size (MB)", fa.get("model_size_mb", "N/A"), fb.get("adapter_size_mb", fb.get("model_size_mb", "N/A"))],
+            ["Accuracy", fa.get("accuracy", "Pending"), fb.get("accuracy", "Pending")],
+            ["Precision", fa.get("precision", "Pending"), fb.get("precision", "Pending")],
+            ["Recall", fa.get("recall", "Pending"), fb.get("recall", "Pending")],
+            ["F1-Score", fa.get("f1", "Pending"), fb.get("f1", "Pending")],
+            ["Training Time (s)", fa.get("training_time_sec", "Pending"), fb.get("training_time_sec", "Pending")],
+            ["Inference (ms/sample)", fa.get("inference_ms_per_sample", "Pending"), fb.get("inference_ms_per_sample", "Pending")],
+            ["Model / Adapter Size (MB)", fa.get("model_size_mb", "Pending"), fb.get("adapter_size_mb", fb.get("model_size_mb", "Pending"))],
             ["Total Parameters", f"{int(fa.get('total_params', full_tp)):,}", f"{int(fb.get('total_params', lora_tp)):,}"],
             ["Trainable Parameters", f"{int(fa.get('trainable_params', full_tp)):,}", f"{int(fb.get('trainable_params', lora_tp)):,}"],
         ]
@@ -890,6 +938,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         "This movie was absolutely wonderful! The story was engaging, the acting was superb, "
         "and I really enjoyed every minute of it."
     )
+    neg_sample_review = (
+        "Worst movie ever made. Boring plot, terrible acting, and a complete waste of time and money. "
+        "I regretted every single minute."
+    )
 
     init_notice_html = format_model_notice_html(
         default_model, meta_state_cache, api_error=init_api_err, api_url=client.base_url
@@ -949,7 +1001,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         <span>&#8594;</span>
         <span style="background:#0f243e;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;">3. TF-IDF + LR Baseline</span>
         <span>&#8594;</span>
-        <span style="background:#0f243e;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;">4. 6 Transformer Models</span>
+        <span style="background:#0f243e;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;">4. 7 Transformers + LoRA</span>
         <span>&#8594;</span>
         <span style="background:#0f243e;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;">5. Evaluation</span>
         <span>&#8594;</span>
@@ -1013,6 +1065,9 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                                     scale=3,
                                 )
                                 home_btn = gr.Button("▶ Analyze", elem_classes=["analyze-btn"], scale=1)
+                            with gr.Row():
+                                home_pos_preset_btn = gr.Button("Positive Sample", size="sm")
+                                home_neg_preset_btn = gr.Button("Negative Sample", size="sm")
                             home_model_notice = gr.HTML(value=init_notice_html)
                         with gr.Column(scale=2):
                             home_pred_html = gr.HTML(value=init_pred_html)
@@ -1032,39 +1087,50 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             home_lime_plot = gr.Plot(value=init_lime_fig, label="Explainability (LIME)")
 
                     gr.Markdown(
-                        "#### &#128202; Evaluated Models — Saved Confusion Matrices &amp; LIME Visualizations\n"
-                        "Genuine test-split Confusion Matrices and LIME word-contribution figures saved under `docs/figures/` for each evaluated model."
+                        "#### &#128202; Model Evaluation Gallery — Saved Confusion Matrices &amp; LIME Visualizations\n"
+                        "Genuine test-split Confusion Matrices and LIME word-contribution figures saved under `docs/figures/` alongside live checkpoint status for all 9 models."
                     )
                     _gallery_entries = get_homepage_visual_gallery_entries()
                     for _g in _gallery_entries:
                         with gr.Group(elem_classes=["dark-card"]):
-                            gr.Markdown(
-                                f"**{html_lib.escape(_g['display_name'])}** — "
-                                f"Accuracy: `{_g['accuracy']:.4f}` | F1-Score: `{_g['f1']:.4f}` | "
-                                f"TP `{_g['tp']:,}` · TN `{_g['tn']:,}` · FP `{_g['fp']:,}` · FN `{_g['fn']:,}`"
-                            )
-                            with gr.Row():
-                                gr.Image(
-                                    value=_g["cm_path"],
-                                    type="filepath",
-                                    label=f"{_g['short_name']} — Confusion Matrix (Test Split)",
-                                    interactive=False,
-                                    scale=1,
+                            if _g["evaluated"] and _g["cm_path"]:
+                                gr.Markdown(
+                                    f"**{html_lib.escape(_g['display_name'])}** — "
+                                    f"Accuracy: `{_g['accuracy']:.4f}` | F1-Score: `{_g['f1']:.4f}` | "
+                                    f"TP `{_g['tp']:,}` · TN `{_g['tn']:,}` · FP `{_g['fp']:,}` · FN `{_g['fn']:,}`"
                                 )
-                                gr.Image(
-                                    value=_g["lime_path"],
-                                    type="filepath",
-                                    label=f"{_g['short_name']} — LIME Feature Contributions",
-                                    interactive=False,
-                                    scale=2,
+                                with gr.Row():
+                                    gr.Image(
+                                        value=_g["cm_path"],
+                                        type="filepath",
+                                        label=f"{_g['short_name']} — Confusion Matrix (24,676 Test Reviews)",
+                                        interactive=False,
+                                        scale=1,
+                                    )
+                                    gr.Image(
+                                        value=_g["lime_path"],
+                                        type="filepath",
+                                        label=f"{_g['short_name']} — LIME Feature Contributions",
+                                        interactive=False,
+                                        scale=2,
+                                    )
+                            else:
+                                _sz = f"{_g['size_mb']:.2f} MB" if _g["size_mb"] is not None else "Awaiting Weights"
+                                _pr = f"{_g['total_params']:,}" if _g["total_params"] is not None else "Awaiting Weights"
+                                _live_note = (
+                                    "Live `/predict` & `/explain` active on saved checkpoint"
+                                    if "Awaiting Colab" not in _g["training_status"]
+                                    else "Awaiting trained Colab T4 weights"
                                 )
-                    _evaluated_keys = {g["key"] for g in _gallery_entries}
-                    _pending_models = [s for k, _, s in MODEL_ORDER if k not in _evaluated_keys]
-                    if _pending_models:
-                        gr.Markdown(
-                            "*Note: Live prediction & LIME inference are already active for saved checkpoints (`BERT-base`, `RoBERTa`, `ALBERT`), "
-                            f"while full 24,676-review Confusion Matrix figures for {', '.join(_pending_models)} appear automatically once their GPU evaluation finishes.*"
-                        )
+                                gr.HTML(
+                                    "<div style='padding:6px 4px;font-size:12.5px;color:#cbd5e1;'>"
+                                    f"<strong>{html_lib.escape(_g['display_name'])}</strong> &nbsp;|&nbsp; "
+                                    f"Training: <strong>{html_lib.escape(_g['training_status'])}</strong> &nbsp;|&nbsp; "
+                                    f"Status: <strong>{html_lib.escape(_g['status'])}</strong> &nbsp;|&nbsp; "
+                                    f"Size: <strong>{_sz}</strong> &nbsp;|&nbsp; Params: <strong>{_pr}</strong>"
+                                    f"<div style='color:#94a3b8;font-size:11.5px;margin-top:3px;'>{_live_note} — 24,676-review Confusion Matrix PNG will appear here once full test evaluation completes (`scripts/evaluate_saved_models.py --models {_g['key']}`).</div>"
+                                    "</div>"
+                                )
 
                     gr.HTML(pipeline_html)
 
@@ -1086,6 +1152,9 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                                 label="Select Model",
                             )
                             try_model_notice = gr.HTML(value=init_notice_html)
+                            with gr.Row():
+                                try_pos_preset_btn = gr.Button("Load Positive Sample", size="sm")
+                                try_neg_preset_btn = gr.Button("Load Negative Sample", size="sm")
                             try_btn = gr.Button("▶ Analyze Review (with LIME)", elem_classes=["analyze-btn"])
                         with gr.Column(scale=2):
                             try_pred_html = gr.HTML(value=init_pred_html)
@@ -1137,9 +1206,34 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                         label="Select Model",
                     )
                     eval_init_cm_fig, eval_init_metrics_html = make_cm_fig_and_summary(best_key)
+                    eval_init_cm_img, eval_init_lime_img = get_eval_figure_paths(best_key)
                     with gr.Row():
                         eval_cm_plot = gr.Plot(value=eval_init_cm_fig, label="Confusion Matrix")
                         eval_metrics_html = gr.HTML(value=eval_init_metrics_html)
+                    eval_img_status_html = gr.HTML(
+                        value=(
+                            "<div style='font-size:12px;color:#10b981;padding:4px 2px;'>"
+                            "Displaying verified test-split Confusion Matrix &amp; LIME figures from <code>docs/figures/</code>."
+                            "</div>"
+                            if eval_init_cm_img
+                            else "<div style='font-size:12px;color:#94a3b8;padding:4px 2px;'>Saved Confusion Matrix PNG pending full 24,676-review evaluation.</div>"
+                        )
+                    )
+                    with gr.Row():
+                        eval_cm_image = gr.Image(
+                            value=eval_init_cm_img,
+                            type="filepath",
+                            label="Saved Test Confusion Matrix Figure",
+                            interactive=False,
+                            scale=1,
+                        )
+                        eval_lime_image = gr.Image(
+                            value=eval_init_lime_img,
+                            type="filepath",
+                            label="Saved Test LIME Visualization",
+                            interactive=False,
+                            scale=2,
+                        )
                     gr.Markdown("#### Classification Report (Per-Class & Averages)")
                     eval_cls_report_df = gr.Dataframe(
                         value=build_classification_report_rows(best_key),
@@ -1318,6 +1412,9 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             current_home_model: Optional[str],
             current_try_model: Optional[str],
             current_xai_model: Optional[str],
+            home_metric: str,
+            comp_metric: str,
+            eff_metric: str,
         ):
             choices, dflt, new_meta, err = fetch_model_catalog(client, include_unavailable=True)
             meta_state_cache.clear()
@@ -1335,6 +1432,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             )
             cm_fig, cm_html = make_cm_fig_and_summary(home_val)
             l_html, l_rows, l_fig = build_lora_comparison_view()
+            comp_rows_ref = get_comparison_table_rows()
+            h_comp_fig = make_comparison_fig(home_metric)
+            c_perf_fig = make_comparison_fig(comp_metric)
+            c_eff_fig = make_comparison_fig(eff_metric)
             return (
                 gr.update(choices=choices, value=home_val),
                 gr.update(choices=choices, value=try_val),
@@ -1345,6 +1446,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 status_html,
                 cm_fig,
                 cm_html,
+                h_comp_fig,
+                comp_rows_ref,
+                c_perf_fig,
+                c_eff_fig,
                 l_html,
                 l_rows,
                 l_fig,
@@ -1431,7 +1536,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
 
         demo.load(
             refresh_models_from_api,
-            inputs=[home_model, try_model, xai_live_model],
+            inputs=[home_model, try_model, xai_live_model, home_metric_radio, comp_metric_sel, comp_eff_sel],
             outputs=[
                 home_model,
                 try_model,
@@ -1442,6 +1547,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 sidebar_status_html,
                 home_cm_plot,
                 home_cm_metrics,
+                home_comp_plot,
+                comp_table,
+                comp_plot,
+                comp_eff_plot,
                 lora_summary_html,
                 lora_comp_df,
                 lora_param_plot,
@@ -1449,7 +1558,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         )
         refresh_btn.click(
             refresh_models_from_api,
-            inputs=[home_model, try_model, xai_live_model],
+            inputs=[home_model, try_model, xai_live_model, home_metric_radio, comp_metric_sel, comp_eff_sel],
             outputs=[
                 home_model,
                 try_model,
@@ -1460,26 +1569,78 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 sidebar_status_html,
                 home_cm_plot,
                 home_cm_metrics,
+                home_comp_plot,
+                comp_table,
+                comp_plot,
+                comp_eff_plot,
                 lora_summary_html,
                 lora_comp_df,
                 lora_param_plot,
             ],
         )
 
-        def on_home_model_changed(selected_key: Optional[str]):
+        def on_home_model_changed(selected_key: Optional[str], review_text: str):
             notice, lime_fig, _ = on_model_selected(selected_key)
             cm_fig, cm_html = make_cm_fig_and_summary(selected_key)
-            return notice, lime_fig, cm_fig, cm_html
+            if selected_key and str(review_text or "").strip():
+                pred_html, _, _ = run_api_prediction(
+                    review_text, selected_key, client, compute_live_lime=False
+                )
+            else:
+                pred_html = format_error_card_html("Enter a movie review and select an available model.")
+            return notice, pred_html, lime_fig, cm_fig, cm_html
+
+        def on_try_model_changed(selected_key: Optional[str], review_text: str, _realtime_enabled: bool):
+            notice, lime_fig, lime_detail = on_model_selected(selected_key)
+            if selected_key and str(review_text or "").strip():
+                pred_html, _, _ = run_api_prediction(
+                    review_text, selected_key, client, compute_live_lime=False
+                )
+            else:
+                pred_html = (
+                    "<div style='background:#0d1526;border:1px solid #1e3a5f;border-radius:14px;padding:16px;color:#94a3b8;font-size:13px;'>"
+                    "Enter an English movie review above to classify its sentiment."
+                    "</div>"
+                )
+            return notice, pred_html, lime_fig, lime_detail
+
+        def apply_home_sample(txt: str, mdl_key: Optional[str]):
+            pred_html, lime_fig, _ = run_api_prediction(txt, mdl_key, client, compute_live_lime=False)
+            return txt, pred_html, lime_fig
+
+        def apply_try_sample(txt: str, mdl_key: Optional[str]):
+            pred_html, lime_fig, lime_detail = run_api_prediction(txt, mdl_key, client, compute_live_lime=False)
+            return txt, pred_html, lime_fig, lime_detail
 
         home_model.change(
             on_home_model_changed,
+            inputs=[home_model, home_review],
+            outputs=[home_model_notice, home_pred_html, home_lime_plot, home_cm_plot, home_cm_metrics],
+        )
+        home_pos_preset_btn.click(
+            lambda mdl: apply_home_sample(sample_review, mdl),
             inputs=[home_model],
-            outputs=[home_model_notice, home_lime_plot, home_cm_plot, home_cm_metrics],
+            outputs=[home_review, home_pred_html, home_lime_plot],
+        )
+        home_neg_preset_btn.click(
+            lambda mdl: apply_home_sample(neg_sample_review, mdl),
+            inputs=[home_model],
+            outputs=[home_review, home_pred_html, home_lime_plot],
         )
         try_model.change(
-            on_model_selected,
+            on_try_model_changed,
+            inputs=[try_model, try_review, try_realtime_toggle],
+            outputs=[try_model_notice, try_pred_html, try_lime_plot, try_lime_html],
+        )
+        try_pos_preset_btn.click(
+            lambda mdl: apply_try_sample(sample_review, mdl),
             inputs=[try_model],
-            outputs=[try_model_notice, try_lime_plot, try_lime_html],
+            outputs=[try_review, try_pred_html, try_lime_plot, try_lime_html],
+        )
+        try_neg_preset_btn.click(
+            lambda mdl: apply_try_sample(neg_sample_review, mdl),
+            inputs=[try_model],
+            outputs=[try_review, try_pred_html, try_lime_plot, try_lime_html],
         )
         try_review.input(
             run_realtime_prediction,
@@ -1530,17 +1691,35 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             if not mkey:
                 mkey = next((k for k, v in res.items() if v.get("display_name") == display_name), None)
             fig, mhtml = make_cm_fig_and_summary(mkey)
+            cm_img, lime_img = get_eval_figure_paths(mkey)
+            short_nm = dict((k, s) for k, _, s in MODEL_ORDER).get(mkey or "", display_name or "Selected Model")
+            if cm_img:
+                img_status = (
+                    "<div style='font-size:12px;color:#10b981;padding:4px 2px;'>"
+                    f"Showing saved Confusion Matrix &amp; LIME figures for <strong>{html_lib.escape(short_nm)}</strong>."
+                    "</div>"
+                )
+            else:
+                img_status = (
+                    "<div style='font-size:12px;color:#94a3b8;padding:4px 2px;'>"
+                    f"Full 24,676-review Confusion Matrix PNG for <strong>{html_lib.escape(short_nm)}</strong> is pending full evaluation (`scripts/evaluate_saved_models.py --models {html_lib.escape(str(mkey or ''))}`)."
+                    "</div>"
+                )
             cls_rows = build_classification_report_rows(mkey)
+            if not cls_rows:
+                cls_rows = [["Pending Full Evaluation", "Pending", "Pending", "Pending", "24,676"]]
             errs = [
                 [e["category"], e["true_label"], e["pred_label"], e["confidence"], e["text_snippet"]]
                 for e in res.get(mkey, {}).get("error_examples", [])
             ]
-            return fig, mhtml, cls_rows, errs
+            if not errs:
+                errs = [["Pending Evaluation", "Pending", "Pending", "Pending", f"Run full test evaluation for {short_nm} to populate real error examples."]]
+            return fig, mhtml, img_status, cm_img, lime_img, cls_rows, errs
 
         eval_dropdown.change(
             update_eval_view,
             inputs=[eval_dropdown],
-            outputs=[eval_cm_plot, eval_metrics_html, eval_cls_report_df, eval_errors_df],
+            outputs=[eval_cm_plot, eval_metrics_html, eval_img_status_html, eval_cm_image, eval_lime_image, eval_cls_report_df, eval_errors_df],
         )
 
         def update_xai_view(display_name: Optional[str], case_cat: str):

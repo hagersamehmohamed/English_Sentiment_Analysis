@@ -8,6 +8,8 @@ as pending without inventing any numbers or zero-value bars.
 from __future__ import annotations
 
 import json
+import math
+import struct
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -146,6 +148,29 @@ plt.rcParams.update(
         "font.size": 10,
     }
 )
+
+
+def _safetensors_total_params(model_dir: Path) -> Optional[int]:
+    """Read total parameter count directly from model.safetensors header without loading weights."""
+    st_path = model_dir / "model.safetensors"
+    if not st_path.is_file() or st_path.stat().st_size < 8:
+        return None
+    try:
+        with st_path.open("rb") as f:
+            header_len = struct.unpack("<Q", f.read(8))[0]
+            if header_len == 0 or header_len > 64 * 1024 * 1024:
+                return None
+            header = json.loads(f.read(header_len).decode("utf-8"))
+        total = 0
+        for k, meta in header.items():
+            if k == "__metadata__" or not isinstance(meta, dict):
+                continue
+            shape = meta.get("shape")
+            if isinstance(shape, list) and shape:
+                total += int(math.prod(int(d) for d in shape))
+        return total if total > 0 else None
+    except Exception:
+        return None
 
 
 def _has_checkpoint(key: str, models_dir: Optional[Path] = None) -> bool:
@@ -305,16 +330,32 @@ def build_comparison_dataframe(
                     tcfg = {}
 
             device_val = meta_json.get("device") or tcfg.get("device")
+            train_t_val = (
+                meta_json.get("training_time_sec")
+                or meta_json.get("training_time_seconds")
+                or tcfg.get("training_time_sec")
+                or tcfg.get("training_time_seconds")
+            )
+            if train_t_val is not None:
+                train_t_val = round(float(train_t_val), 2)
+
             size_val = meta_json.get("model_size_mb")
-            if size_val is None and ckpt_present and (mdir_root / key).is_dir():
+            resolved_dir = mdir_root / key
+            if key == "distilbert_lora" and not resolved_dir.is_dir() and mdir_root.resolve() == MODELS_DIR.resolve():
+                lora_alt = PROJECT_ROOT / "artifacts" / "lora_comparison" / "lora_adapter"
+                if lora_alt.is_dir():
+                    resolved_dir = lora_alt
+            if size_val is None and ckpt_present and resolved_dir.is_dir():
                 size_val = round(
-                    sum(p.stat().st_size for p in (mdir_root / key).rglob("*") if p.is_file()) / (1024 * 1024),
+                    sum(p.stat().st_size for p in resolved_dir.rglob("*") if p.is_file()) / (1024 * 1024),
                     2,
                 )
             elif size_val is not None:
                 size_val = round(float(size_val), 2)
 
             params_val = meta_json.get("total_params")
+            if params_val is None and ckpt_present and resolved_dir.is_dir():
+                params_val = _safetensors_total_params(resolved_dir)
             if params_val is not None:
                 params_val = int(params_val)
 
@@ -349,7 +390,7 @@ def build_comparison_dataframe(
                     "Precision": None,
                     "Recall": None,
                     "F1-Score": None,
-                    "Training Time (seconds)": None,
+                    "Training Time (seconds)": train_t_val,
                     "Inference Time (ms/sample)": None,
                     "Inference Speed (samples/second)": None,
                     "Model Size (MB)": size_val,
@@ -357,7 +398,7 @@ def build_comparison_dataframe(
                     "Train Dataset Size": None,
                     "Validation Dataset Size": None,
                     "Test Dataset Size": None,
-                    "Evaluation Date": "N/A",
+                    "Evaluation Date": "Pending Eval",
                 }
             )
 
@@ -586,8 +627,8 @@ def generate_comparison_artifacts(
     short_by_key = {k: s for k, _, s in MODEL_ORDER}
     labels = [short_by_key[k] for k in df["Model Key"]]
     for ax, col, title in [
-        (axes[0], "F1-Score", "Test F1-Score Across All 7 Models"),
-        (axes[1], "Accuracy", "Test Accuracy Across All 7 Models"),
+        (axes[0], "F1-Score", "Test F1-Score Across All 9 Models"),
+        (axes[1], "Accuracy", "Test Accuracy Across All 9 Models"),
     ]:
         vals = [None if pd.isna(v) else float(v) for v in df[col]]
         cols = [

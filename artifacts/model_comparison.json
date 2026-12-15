@@ -146,7 +146,7 @@
       "train_dataset_size": null,
       "validation_dataset_size": null,
       "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "evaluation_date": "Pending Eval"
     },
     {
       "model_key": "roberta",
@@ -172,7 +172,7 @@
       "train_dataset_size": null,
       "validation_dataset_size": null,
       "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "evaluation_date": "Pending Eval"
     },
     {
       "model_key": "albert",
@@ -198,7 +198,7 @@
       "train_dataset_size": null,
       "validation_dataset_size": null,
       "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "evaluation_date": "Pending Eval"
     },
     {
       "model_key": "electra",
@@ -285,61 +285,96 @@
       "train_dataset_size": null,
       "validation_dataset_size": null,
       "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "evaluation_date": "Pending Eval"
     },
     {
       "model_key": "minilm",
       "model": "MiniLM",
       "display_name": "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)",
       "model_type": "Transformer",
-      "status": "Awaiting Colab Training",
-      "training_status": "Awaiting Colab GPU",
-      "evaluation_status": "Awaiting Colab GPU",
-      "checkpoint_present": false,
-      "device": null,
+      "status": "Benchmark Pending",
+      "training_status": "Completed (3 Epochs, Tesla T4)",
+      "evaluation_status": "Benchmark Pending",
+      "checkpoint_present": true,
+      "device": "Tesla T4",
       "accuracy": null,
       "precision": null,
       "recall": null,
       "f1_score": null,
       "confusion_matrix": null,
       "classification_report": null,
-      "training_time_sec": null,
+      "training_time_sec": 414.37,
       "inference_ms_per_sample": null,
       "inference_samples_per_sec": null,
-      "model_size_mb": null,
-      "total_params": null,
+      "model_size_mb": 127.97,
+      "total_params": 33360770,
       "train_dataset_size": null,
       "validation_dataset_size": null,
       "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "evaluation_date": "Pending Eval"
     },
     {
       "model_key": "distilbert_lora",
       "model": "DistilBERT LoRA",
       "display_name": "DistilBERT LoRA (PEFT Adapter)",
       "model_type": "Transformer",
-      "status": "Awaiting Colab Training",
-      "training_status": "Awaiting Colab GPU",
-      "evaluation_status": "Awaiting Colab GPU",
-      "checkpoint_present": false,
-      "device": null,
-      "accuracy": null,
-      "precision": null,
-      "recall": null,
-      "f1_score": null,
-      "confusion_matrix": null,
-      "classification_report": null,
-      "training_time_sec": null,
-      "inference_ms_per_sample": null,
-      "inference_samples_per_sec": null,
-      "model_size_mb": null,
-      "total_params": null,
-      "train_dataset_size": null,
-      "validation_dataset_size": null,
-      "test_dataset_size": null,
-      "evaluation_date": "N/A"
+      "status": "Fully Trained & Evaluated",
+      "training_status": "Completed (Full Train Split)",
+      "evaluation_status": "Fully Trained & Evaluated",
+      "checkpoint_present": true,
+      "device": "Tesla T4",
+      "accuracy": 0.9093,
+      "precision": 0.9007,
+      "recall": 0.9212,
+      "f1_score": 0.9109,
+      "confusion_matrix": [
+        [
+          11005,
+          1260
+        ],
+        [
+          978,
+          11433
+        ]
+      ],
+      "classification_report": {
+        "Negative": {
+          "precision": 0.9183843778686472,
+          "recall": 0.8972686506318793,
+          "f1-score": 0.9077037281425272,
+          "support": 12265.0
+        },
+        "Positive": {
+          "precision": 0.9007326873079651,
+          "recall": 0.9211989364273628,
+          "f1-score": 0.9108508604206501,
+          "support": 12411.0
+        },
+        "accuracy": 0.909304587453396,
+        "macro avg": {
+          "precision": 0.9095585325883062,
+          "recall": 0.9092337935296211,
+          "f1-score": 0.9092772942815887,
+          "support": 24676.0
+        },
+        "weighted avg": {
+          "precision": 0.9095063128845078,
+          "recall": 0.909304587453396,
+          "f1-score": 0.9092866045691678,
+          "support": 24676.0
+        }
+      },
+      "training_time_sec": 398.66,
+      "inference_ms_per_sample": 2.3447,
+      "inference_samples_per_sec": 426.49,
+      "model_size_mb": 4.08,
+      "total_params": 67842052,
+      "train_dataset_size": 19921,
+      "validation_dataset_size": 4981,
+      "test_dataset_size": 24676,
+      "evaluation_date": "2026-12-15 13:59:07 UTC"
     }
   ],
-  "evaluated_count": 3,
+  "evaluated_count": 4,
   "total_models": 9
 }
