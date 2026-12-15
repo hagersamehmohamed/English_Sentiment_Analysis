@@ -312,8 +312,34 @@
       "validation_dataset_size": null,
       "test_dataset_size": null,
       "evaluation_date": "N/A"
+    },
+    {
+      "model_key": "distilbert_lora",
+      "model": "DistilBERT LoRA",
+      "display_name": "DistilBERT LoRA (PEFT Adapter)",
+      "model_type": "Transformer",
+      "status": "Awaiting Colab Training",
+      "training_status": "Awaiting Colab GPU",
+      "evaluation_status": "Awaiting Colab GPU",
+      "checkpoint_present": false,
+      "device": null,
+      "accuracy": null,
+      "precision": null,
+      "recall": null,
+      "f1_score": null,
+      "confusion_matrix": null,
+      "classification_report": null,
+      "training_time_sec": null,
+      "inference_ms_per_sample": null,
+      "inference_samples_per_sec": null,
+      "model_size_mb": null,
+      "total_params": null,
+      "train_dataset_size": null,
+      "validation_dataset_size": null,
+      "test_dataset_size": null,
+      "evaluation_date": "N/A"
     }
   ],
   "evaluated_count": 3,
-  "total_models": 8
+  "total_models": 9
 }

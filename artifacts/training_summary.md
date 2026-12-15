@@ -12,3 +12,4 @@ Generated strictly from verified checkpoints in `models/` and evaluation outputs
 | ELECTRA | Transformer | Completed (Full Train Split) | Fully Trained & Evaluated | 0.9060 | 0.8937 | 0.9230 | 0.9081 | N/A | 51.5829 | 19.4 | 52.40 | 13,549,314 | 2026-12-14 16:15:56 UTC |
 | DeBERTa-v3 | Transformer | Awaiting Colab GPU | Awaiting Colab GPU | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 | MiniLM | Transformer | Awaiting Colab GPU | Awaiting Colab GPU | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| DistilBERT LoRA | Transformer | Awaiting Colab GPU | Awaiting Colab GPU | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |

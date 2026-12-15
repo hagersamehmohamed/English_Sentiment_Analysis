@@ -34,6 +34,7 @@ MODEL_ORDER: list[tuple[str, str, str]] = [
     ("electra", "ELECTRA-small (google/electra-small-discriminator)", "ELECTRA"),
     ("deberta", "DeBERTa-v3-small (microsoft/deberta-v3-small)", "DeBERTa-v3"),
     ("minilm", "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)", "MiniLM"),
+    ("distilbert_lora", "DistilBERT LoRA (PEFT Adapter)", "DistilBERT LoRA"),
 ]
 
 CANONICAL_TABLE_NAMES: dict[str, str] = {
@@ -45,6 +46,7 @@ CANONICAL_TABLE_NAMES: dict[str, str] = {
     "electra": "ELECTRA",
     "deberta": "DeBERTa-v3",
     "minilm": "MiniLM",
+    "distilbert_lora": "DistilBERT LoRA",
 }
 
 COMPARISON_CHART_SPECS: dict[str, dict[str, Any]] = {
@@ -147,7 +149,17 @@ plt.rcParams.update(
 
 
 def _has_checkpoint(key: str, models_dir: Optional[Path] = None) -> bool:
-    mdir = (Path(models_dir) if models_dir else MODELS_DIR) / key
+    mdir_root = Path(models_dir) if models_dir else MODELS_DIR
+    mdir = mdir_root / key
+    if key == "distilbert_lora":
+        candidates = [mdir]
+        if mdir_root.resolve() == MODELS_DIR.resolve():
+            candidates.append(PROJECT_ROOT / "artifacts" / "lora_comparison" / "lora_adapter")
+        return any(
+            (cand / "adapter_config.json").is_file()
+            and ((cand / "adapter_model.safetensors").is_file() or (cand / "adapter_model.bin").is_file())
+            for cand in candidates
+        )
     if not mdir.is_dir():
         return False
     if key == "tfidf_logreg":

@@ -87,6 +87,14 @@ MODEL_SPECS: tuple[dict[str, str], ...] = (
         "notebook": "notebooks/07_MiniLM.ipynb",
         "model_type": "transformer",
     },
+    {
+        "key": "distilbert_lora",
+        "display_name": "DistilBERT LoRA (PEFT Adapter)",
+        "short_name": "DistilBERT LoRA",
+        "checkpoint": "distilbert-base-uncased + LoRA",
+        "notebook": "notebooks/08_LoRA_vs_Full_Fine_Tuning.ipynb",
+        "model_type": "transformer",
+    },
 )
 
 SPEC_BY_KEY: dict[str, dict[str, str]] = {spec["key"]: spec for spec in MODEL_SPECS}
@@ -232,8 +240,18 @@ class ModelManager:
                     result.append(self._build_missing_model_info(spec, missing))
             return result
 
+    def _resolve_model_dir(self, key: str) -> Path:
+        primary = self.models_dir / key
+        if key == "distilbert_lora" and not primary.is_dir():
+            default_models = PROJECT_ROOT / "models"
+            if self.models_dir.resolve() == default_models.resolve():
+                lora_alt = PROJECT_ROOT / "artifacts" / "lora_comparison" / "lora_adapter"
+                if lora_alt.is_dir():
+                    return lora_alt
+        return primary
+
     def _inspect_artifacts(self, key: str, model_type: str) -> tuple[bool, list[str]]:
-        model_dir = self.models_dir / key
+        model_dir = self._resolve_model_dir(key)
         if not model_dir.is_dir():
             return False, [f"models/{key}/ directory not found"]
 
@@ -246,6 +264,23 @@ class ModelManager:
             if not (clf_path.is_file() and clf_path.stat().st_size > 0):
                 missing.append("logreg_model.joblib")
             return len(missing) == 0, missing
+
+        if key == "distilbert_lora" and (model_dir / "adapter_config.json").is_file():
+            acfg = model_dir / "adapter_config.json"
+            if not _is_valid_json_file(acfg):
+                missing.append("adapter_config.json")
+            ad_safe = model_dir / "adapter_model.safetensors"
+            ad_bin = model_dir / "adapter_model.bin"
+            weights_ok = False
+            if ad_safe.is_file() and ad_safe.stat().st_size > 0:
+                weights_ok = _is_valid_safetensors_header(ad_safe)
+                if not weights_ok:
+                    missing.append("valid adapter_model.safetensors")
+            elif ad_bin.is_file() and ad_bin.stat().st_size > 0:
+                weights_ok = True
+            else:
+                missing.append("adapter_model.safetensors or adapter_model.bin")
+            return len(missing) == 0 and weights_ok, missing
 
         cfg_path = model_dir / "config.json"
         if not (cfg_path.is_file() and _is_valid_json_file(cfg_path)):
@@ -455,7 +490,7 @@ class ModelManager:
         )
 
     def _load_handle(self, key: str, model_type: str) -> Any:
-        model_dir = self.models_dir / key
+        model_dir = self._resolve_model_dir(key)
         if model_type == "baseline":
             vectorizer = joblib.load(model_dir / "tfidf_vectorizer.joblib")
             classifier = joblib.load(model_dir / "logreg_model.joblib")
@@ -466,6 +501,29 @@ class ModelManager:
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
         self._device = device
+
+        if key == "distilbert_lora" and (model_dir / "adapter_config.json").is_file():
+            from peft import PeftModel
+
+            ad_cfg = json.loads((model_dir / "adapter_config.json").read_text(encoding="utf-8"))
+            base_dir = self.models_dir / "distilbert"
+            base_src = str(base_dir) if (base_dir / "config.json").is_file() else str(ad_cfg.get("base_model_name_or_path", "distilbert-base-uncased"))
+            tok_ok = any((model_dir / fn).is_file() for fn in _TRANSFORMER_TOKENIZER_FILES)
+            tok_src = str(model_dir) if tok_ok else base_src
+            tokenizer = AutoTokenizer.from_pretrained(tok_src, local_files_only=True)
+            base_model = AutoModelForSequenceClassification.from_pretrained(base_src, local_files_only=True)
+            model = PeftModel.from_pretrained(base_model, str(model_dir))
+            model.to(device)
+            model.eval()
+            neg_idx, pos_idx = _resolve_label_indices(getattr(model.config, "id2label", None))
+            return {
+                "tokenizer": tokenizer,
+                "model": model,
+                "device": device,
+                "max_length": 256,
+                "neg_idx": neg_idx,
+                "pos_idx": pos_idx,
+            }
 
         max_length = 256
         train_cfg_path = model_dir / "training_config.json"

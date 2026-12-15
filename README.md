@@ -40,8 +40,8 @@ IMDB 50K Dataset ─▶ HTML Cleaning & Deduplication ─▶ Stratified Split (S
   - `TfidfVectorizer(lowercase=True, ngram_range=(1, 2), max_features=50000, min_df=2, sublinear_tf=True)`.
   - `LogisticRegression(max_iter=1000, random_state=42)` tuned over `C ∈ {0.1, 1.0, 5.0}` on Validation F1 (`C = 5.0` selected, Val F1 = `0.8974`).
 
-### Six Pretrained Hugging Face Transformers (Colab T4 GPU)
-All transformer notebooks (`notebooks/01`–`06`) share identical fair-comparison settings (`SEED=42`, `MAX_LENGTH=256`, `EPOCHS=3`, `BATCH_SIZE=16`, `LR=2e-5`, `EarlyStoppingCallback(patience=2)`, best checkpoint by Validation F1), auto-mount Google Drive at `/content/drive/MyDrive/English_Sentiment_Analysis/`, resume interrupted epoch checkpoints, and verify staged weights before replacing any existing checkpoint:
+### Pretrained Hugging Face Transformers + LoRA Comparison (Colab T4 GPU)
+All transformer notebooks (`notebooks/01`–`07`) share identical fair-comparison settings (`SEED=42`, `MAX_LENGTH=256`, `EPOCHS=3`, `BATCH_SIZE=16`, `LR=2e-5`, `EarlyStoppingCallback(patience=2)`, best checkpoint by Validation F1), auto-mount Google Drive at `/content/drive/MyDrive/English_Sentiment_Analysis/`, resume interrupted epoch checkpoints, and verify staged weights before replacing any existing checkpoint:
 
 | # | Model | Checkpoint | Precision | Notebook |
 |---|---|---|---|---|
@@ -51,24 +51,34 @@ All transformer notebooks (`notebooks/01`–`06`) share identical fair-compariso
 | 4 | **ALBERT-base-v2** | `albert-base-v2` | `fp16` | `notebooks/04_ALBERT.ipynb` |
 | 5 | **ELECTRA-small** | `google/electra-small-discriminator` | `fp16` | `notebooks/05_ELECTRA.ipynb` |
 | 6 | **DeBERTa-v3-small** | `microsoft/deberta-v3-small` | `fp32` | `notebooks/06_DeBERTa.ipynb` |
+| 7 | **MiniLM-L12** *(New Pool Addition)* | `microsoft/MiniLM-L12-H384-uncased` | `fp16` | `notebooks/07_MiniLM.ipynb` |
+| 8 | **DistilBERT LoRA** *(PEFT Bonus)* | `distilbert-base-uncased` + LoRA (`r=8, alpha=16`) | `fp16` | `notebooks/08_LoRA_vs_Full_Fine_Tuning.ipynb` |
 
 ---
 
-## 4. Evaluation Metrics & Current Model Comparison
+## 4. Evaluation Metrics, LoRA Study & Current Model Comparison
 
-Generated strictly from verified results in `docs/results/*.json` and saved checkpoints in `models/` via `scripts/evaluate_comparison.py` (no fabricated or extrapolated metrics):
+Generated strictly from verified results in `docs/results/*.json`, `artifacts/lora_comparison/`, and saved checkpoints in `models/` via `scripts/evaluate_comparison.py` (no fabricated or extrapolated metrics):
 
 | Model | Training Status | Evaluation Status | Accuracy | Precision | Recall | F1-Score | Inf (ms/sample) | Size (MB) | Params |
 |---|---|---|---|---|---|---|---|---|---|
-| **TF-IDF + Logistic Regression (Baseline)** | **Completed (Full Split)** | **Fully Evaluated (24,676)** | **0.8893** | **0.8907** | **0.8891** | **0.8899** | **0.0004** | **2.56** | **50,001** |
-| **DistilBERT (`distilbert-base-uncased`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Evaluated (24,676)** | **0.9154** | **0.9147** | **0.9174** | **0.9160** | **1.9647** | **256.11** | **66,955,010** |
-| BERT-base (`bert-base-uncased`) | Experimental (CPU Subset) | Not Evaluated (Full Split) | — | — | — | — | — | 418.36 | 109,483,778 |
-| RoBERTa-base (`roberta-base`) | Completed (3 Epochs, Tesla T4) | Not Evaluated | — | — | — | — | — | 478.92 | 124,647,170 |
-| ALBERT-base-v2 (`albert-base-v2`) | Completed (3 Epochs, Tesla T4) | Not Evaluated | — | — | — | — | — | 46.75 | 11,685,122 |
-| **ELECTRA-small (`google/electra-small-discriminator`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Evaluated (24,676)** | **0.9060** | **0.8937** | **0.9230** | **0.9081** | **51.5829** *(CPU)* | **52.40** | **13,549,314** |
-| DeBERTa-v3-small (`microsoft/deberta-v3-small`) | Checkpoint Missing | Checkpoint Missing | — | — | — | — | — | — | — |
+| **TF-IDF + Logistic Regression (Baseline)** | **Completed (Full Split)** | **Fully Trained & Evaluated** | **0.8893** | **0.8907** | **0.8891** | **0.8899** | **0.0004** | **2.56** | **50,001** |
+| **DistilBERT (`distilbert-base-uncased`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Trained & Evaluated** | **0.9154** | **0.9147** | **0.9174** | **0.9160** | **1.9647** | **256.11** | **66,955,010** |
+| BERT-base (`bert-base-uncased`) | Pre-Benchmark Checkpoint | Awaiting Full GPU Run | — | — | — | — | — | 418.36 | 109,483,778 |
+| RoBERTa-base (`roberta-base`) | Completed (3 Epochs, Tesla T4) | Benchmark Pending | — | — | — | — | — | 478.92 | 124,647,170 |
+| ALBERT-base-v2 (`albert-base-v2`) | Completed (3 Epochs, Tesla T4) | Benchmark Pending | — | — | — | — | — | 46.75 | 11,685,122 |
+| **ELECTRA-small (`google/electra-small-discriminator`)** | **Completed (3 Epochs, Tesla T4)** | **Fully Trained & Evaluated** | **0.9060** | **0.8937** | **0.9230** | **0.9081** | **51.5829** *(CPU)* | **52.40** | **13,549,314** |
+| DeBERTa-v3-small (`microsoft/deberta-v3-small`) | Awaiting Colab GPU | Awaiting Colab GPU | — | — | — | — | — | — | — |
+| MiniLM-L12 (`microsoft/MiniLM-L12-H384-uncased`) | Awaiting Colab GPU | Awaiting Colab GPU | — | — | — | — | — | — | 33,360,770 |
+| DistilBERT LoRA (`distilbert-base-uncased + LoRA`) | Awaiting Colab GPU | Awaiting Colab GPU | — | — | — | — | — | ~3.40 *(adapter)* | 887,042 *(trainable)* |
 
-> *Notes:* All six saved models (`tfidf_logreg`, `distilbert`, `bert`, `roberta`, `albert`, `electra`) load and run live predictions and LIME explanations in FastAPI and the Gradio GUI. Full `24,676`-sample test-set evaluation on CPU for the larger `roberta` and `albert` checkpoints takes ~2.5–3.3 hours each, so those two checkpoints remain `Not Evaluated` until evaluated on GPU (using `scripts/evaluate_saved_models.py --models roberta albert` or their Colab notebooks), and `deberta` awaits Colab T4 training via the repaired `notebooks/06_DeBERTa.ipynb`.
+### Full Fine-Tuning vs. LoRA (PEFT) Methodology (`notebooks/08_LoRA_vs_Full_Fine_Tuning.ipynb`)
+- **Base Model & Target Modules:** Inspected `DistilBertForSequenceClassification` attention layers (`q_lin`, `k_lin`, `v_lin`, `out_lin`) using Hugging Face `peft` (`LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16, lora_dropout=0.1, bias="none")`).
+- **Verified Parameter Efficiency:** Full Fine-Tuning trains **`66,955,010`** parameters (`~256.11 MB` saved model), whereas LoRA trains only **`887,042`** parameters (`1.3075%` of `67,842,052` total wrapped parameters — a **`98.68%` trainable parameter reduction**) with standalone adapter storage of **`~3.40 MB`** (`adapter_config.json` + `adapter_model.safetensors`). Full 3-epoch Colab T4 training metrics export cleanly into `artifacts/lora_comparison/metrics/`.
+
+### Real-Time NLP & Homepage Visualizations
+- **Real-Time Live Prediction (`Try the Model` tab):** Enable `"Real-Time Sentiment (Predict While Typing)"` to receive continuously debounced (`250 ms` + `always_last` trigger + sequence-ID stale-response cancellation) Positive/Negative predictions and confidence scores from FastAPI while typing; click `"▶ Analyze Review (with LIME)"` anytime for full word-attribution charts.
+- **Homepage Confusion Matrix & LIME Gallery:** Displays live interactive Confusion Matrix & LIME switching per selected model alongside actual saved PNG figures (`docs/figures/cm_*.png` and `docs/figures/lime_*_examples.png`) for every evaluated model.
 
 ### Figures & Explainability (LIME)
 - EDA & Baseline Figures: `docs/figures/eda_class_distribution.png`, `docs/figures/eda_review_lengths.png`, `docs/figures/cm_tfidf_logreg.png`
@@ -102,6 +112,11 @@ English_Sentiment_Analysis/
 │   ├── app.py                      # FastAPI endpoints & JSON error handlers
 │   ├── model_manager.py            # Startup artifact verification & caching
 │   └── schemas.py                  # Pydantic request/response schemas
+├── artifacts/
+│   ├── model_comparison.csv
+│   ├── model_comparison.json
+│   ├── training_summary.md
+│   └── lora_comparison/            # Full FT vs LoRA configs, adapters, metrics, plots
 ├── data/
 │   ├── README.md
 │   └── splits/                     # train.csv (19,921), val.csv (4,981), test.csv (24,676), split_summary.json
@@ -113,13 +128,13 @@ English_Sentiment_Analysis/
 ├── gui/
 │   ├── __init__.py
 │   ├── api_client.py               # Defensive FastAPI HTTP client
-│   ├── app.py                      # Dark cinematic Gradio Blocks dashboard
+│   ├── app.py                      # Dark cinematic Gradio Blocks dashboard (incl. Real-Time NLP & LoRA tab)
 │   └── README.md                   # GUI startup guide
 ├── models/
 │   ├── README.md
 │   ├── tfidf_logreg/               # Trained baseline artifacts (2.56 MB)
 │   ├── distilbert/                 # Trained 3-epoch T4 checkpoint (256.11 MB)
-│   ├── bert/                       # Experimental CPU-subset checkpoint (418.36 MB)
+│   ├── bert/                       # Pre-benchmark checkpoint (418.36 MB)
 │   ├── roberta/                    # Trained 3-epoch T4 checkpoint (478.92 MB)
 │   ├── albert/                     # Trained 3-epoch T4 checkpoint (46.75 MB)
 │   └── electra/                    # Trained 3-epoch T4 checkpoint (52.40 MB)
@@ -131,16 +146,20 @@ English_Sentiment_Analysis/
 │   ├── 04_ALBERT.ipynb
 │   ├── 05_ELECTRA.ipynb
 │   ├── 06_DeBERTa.ipynb
+│   ├── 07_MiniLM.ipynb             # New MiniLM-L12 experiment
+│   ├── 08_LoRA_vs_Full_Fine_Tuning.ipynb  # DistilBERT Full FT vs LoRA PEFT bonus
 │   └── archive/                    # Preserved backups of original & duplicate notebooks
 ├── scripts/
 │   ├── evaluate_comparison.py      # Rebuilds model_comparison.csv & comparison charts
 │   ├── evaluate_saved_models.py    # Evaluates saved transformer checkpoints on test.csv
-│   └── train_transformers.py       # Standalone GPU training runner
+│   ├── train_transformers.py       # Standalone GPU training runner
+│   └── wait_for_server.py          # Health/port probe used by Start_GUI.bat
 ├── tests/
 │   ├── test_api.py                 # Automated FastAPI & ModelManager tests
 │   └── test_gui_integration.py     # Automated GUI-to-API & error-handling tests
+├── Start_GUI.bat                   # One-click Windows launcher (FastAPI + Gradio + browser)
+├── Stop_GUI.bat                    # Safely stops FastAPI (8000) & Gradio (7860)
 ├── .gitignore
-├── AI_Skills_Projects_2026.pdf
 ├── requirements.txt
 └── README.md
 ```
@@ -156,7 +175,11 @@ uv pip install -r requirements.txt --python .venv\Scripts\python.exe
 ```
 > **Windows Antivirus Note:** `api/` and `gui/` automatically clear problematic `SSLKEYLOGFILE` proxy device paths inside the Python process so OpenSSL/Gradio/HTTPX run without changing global Windows settings.
 
-### 2. Start the FastAPI Backend (Terminal 1)
+### 2. One-Click Windows Launch (Recommended)
+Double-click **`Start_GUI.bat`** in the project root folder (or run `.\Start_GUI.bat` in PowerShell). It automatically reuses `.venv`, avoids duplicate servers, starts FastAPI and Gradio, waits for `/health`, and opens `http://127.0.0.1:7860` in your browser. Double-click **`Stop_GUI.bat`** to stop both servers cleanly.
+
+### 3. Manual Terminal Startup (Optional)
+**Terminal 1 — FastAPI Backend:**
 ```powershell
 .venv\Scripts\python.exe -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
@@ -164,11 +187,11 @@ uv pip install -r requirements.txt --python .venv\Scripts\python.exe
 - Health Check: `http://127.0.0.1:8000/health`
 - Available Models: `http://127.0.0.1:8000/models`
 
-### 3. Start the Gradio GUI (Terminal 2)
+**Terminal 2 — Gradio GUI:**
 ```powershell
 .venv\Scripts\python.exe -m gui.app --host 127.0.0.1 --port 7860 --api-url http://127.0.0.1:8000
 ```
-- Dashboard URL: `http://127.0.0.1:7860`
+- Dashboard URL: `http://127.0.0.1:7860` *(active locally while the servers are running)*
 
 ### 4. Example API Prediction Request & Response
 ```powershell

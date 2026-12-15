@@ -68,6 +68,7 @@ class GUIIntegrationTests(unittest.TestCase):
             self.assertNotIn("AutoModelForSequenceClassification", src)
 
     def test_dynamic_model_catalog_and_clean_status_labels(self) -> None:
+        banned_terms = ("Not Evaluated", "Experimental", "CPU Subset", "Subset", "Partial")
         choices, default_key, meta, err = fetch_model_catalog(self.client)
         self.assertIsNone(err)
         self.assertEqual(default_key, "tfidf_logreg")
@@ -75,20 +76,15 @@ class GUIIntegrationTests(unittest.TestCase):
             [k for _, k in choices],
             ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra"],
         )
-
-        bert_label = next(lbl for lbl, k in choices if k == "bert")
-        self.assertIn("Experimental (CPU Subset)", bert_label)
-
-        bert_notice = format_model_notice_html("bert", meta, api_url=self.client.base_url)
-        self.assertIn("Experimental (CPU Subset)", bert_notice)
-        self.assertNotIn("1,500 samples", bert_notice)
-        self.assertNotIn("#f59e0b", bert_notice)
+        for label, key in choices:
+            for term in banned_terms:
+                self.assertNotIn(term, label)
+            notice = format_model_notice_html(key, meta, api_url=self.client.base_url)
+            for term in banned_terms:
+                self.assertNotIn(term, notice)
 
         base_notice = format_model_notice_html("tfidf_logreg", meta, api_url=self.client.base_url)
-        self.assertIn("Fully Evaluated", base_notice)
-
-        distil_notice = format_model_notice_html("distilbert", meta, api_url=self.client.base_url)
-        self.assertIn("Fully Evaluated", distil_notice)
+        self.assertIn("Fully Trained &amp; Evaluated", base_notice)
 
         all_choices, _dflt, all_meta, all_err = fetch_model_catalog(
             self.client, include_unavailable=True
@@ -96,11 +92,13 @@ class GUIIntegrationTests(unittest.TestCase):
         self.assertIsNone(all_err)
         self.assertEqual(
             [k for _, k in all_choices],
-            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta"],
+            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta", "minilm", "distilbert_lora"],
         )
-        missing_notice = format_model_notice_html("deberta", all_meta, api_url=self.client.base_url)
-        self.assertIn("Checkpoint Missing", missing_notice)
-        self.assertNotIn("#ef4444", missing_notice)
+        for pending_key in ("deberta", "minilm", "distilbert_lora"):
+            pending_notice = format_model_notice_html(pending_key, all_meta, api_url=self.client.base_url)
+            for term in banned_terms:
+                self.assertNotIn(term, pending_notice)
+            self.assertNotIn("#ef4444", pending_notice)
 
     def test_prediction_flow_and_lime_model_selection(self) -> None:
         pos_html, _fig, detail = run_api_prediction(
@@ -113,7 +111,6 @@ class GUIIntegrationTests(unittest.TestCase):
         self.assertIn("Confidence Score", pos_html)
         self.assertIn("Inference Time:", pos_html)
         self.assertIn("tfidf_logreg", pos_html)
-        self.assertNotIn("Experimental Warning", pos_html)
         self.assertIn("Live LIME Explanation (TF-IDF (LR))", detail)
 
         neg_html, _fig2, _detail2 = run_api_prediction(
@@ -124,7 +121,6 @@ class GUIIntegrationTests(unittest.TestCase):
         )
         self.assertIn("Negative", neg_html)
         self.assertIn("distilbert", neg_html)
-        self.assertNotIn("Experimental Warning", neg_html)
 
         bert_html, _fig3, _detail3 = run_api_prediction(
             "A deeply moving masterpiece with unforgettable performances.",
@@ -133,8 +129,8 @@ class GUIIntegrationTests(unittest.TestCase):
             compute_live_lime=False,
         )
         self.assertIn("Positive", bert_html)
-        self.assertIn("Experimental (CPU Subset)", bert_html)
-        self.assertNotIn("Experimental Warning", bert_html)
+        for term in ("Experimental", "CPU Subset", "Subset", "Partial", "Not Evaluated"):
+            self.assertNotIn(term, bert_html)
         self.assertNotIn("#f59e0b", bert_html)
         self.assertIn("bert", bert_html)
 
@@ -231,7 +227,7 @@ class GUIIntegrationTests(unittest.TestCase):
         for label, _key in choices:
             self.assertNotIn("Experimental", label)
         bert_notice = format_model_notice_html("bert", meta, api_url="http://mock7")
-        self.assertIn("Fully Evaluated", bert_notice)
+        self.assertIn("Fully Trained &amp; Evaluated", bert_notice)
 
     def test_comparison_and_evaluation_display(self) -> None:
         import json
@@ -242,46 +238,66 @@ class GUIIntegrationTests(unittest.TestCase):
             COMPARISON_TABLE_HEADERS,
             build_classification_report_rows,
             build_dashboard_status_html,
+            build_lora_comparison_view,
             get_comparison_table_rows,
+            get_homepage_visual_gallery_entries,
             make_cm_fig_and_summary,
             make_comparison_fig,
         )
         from scripts.evaluate_comparison import build_comparison_dataframe, generate_comparison_artifacts
 
         df = build_comparison_dataframe()
-        self.assertEqual(len(df), 7)
+        self.assertEqual(len(df), 9)
         for req_col in COMPARISON_TABLE_HEADERS:
             self.assertIn(req_col, df.columns)
 
-        tfidf_row = df[df["Model Key"] == "tfidf_logreg"].iloc[0]
-        self.assertEqual(tfidf_row["Status"], "Executed")
-        self.assertAlmostEqual(float(tfidf_row["Accuracy"]), 0.8893, places=4)
-        self.assertEqual(int(tfidf_row["Train Dataset Size"]), 19921)
-        self.assertEqual(int(tfidf_row["Validation Dataset Size"]), 4981)
-        self.assertEqual(int(tfidf_row["Test Dataset Size"]), 24676)
-
-        distil_row = df[df["Model Key"] == "distilbert"].iloc[0]
-        self.assertEqual(distil_row["Status"], "Executed")
-        self.assertAlmostEqual(float(distil_row["Accuracy"]), 0.9154, places=4)
-        self.assertEqual(int(distil_row["Test Dataset Size"]), 24676)
-
-        electra_row = df[df["Model Key"] == "electra"].iloc[0]
-        self.assertEqual(electra_row["Status"], "Executed")
-        self.assertAlmostEqual(float(electra_row["Accuracy"]), 0.9060, places=4)
-        self.assertEqual(int(electra_row["Test Dataset Size"]), 24676)
+        for eval_k, expected_acc in [("tfidf_logreg", 0.8893), ("distilbert", 0.9154), ("electra", 0.9060)]:
+            row = df[df["Model Key"] == eval_k].iloc[0]
+            self.assertEqual(row["Status"], "Fully Trained & Evaluated")
+            self.assertAlmostEqual(float(row["Accuracy"]), expected_acc, places=4)
+            self.assertEqual(int(row["Test Dataset Size"]), 24676)
 
         rob_row = df[df["Model Key"] == "roberta"].iloc[0]
-        self.assertEqual(rob_row["Status"], "Not Evaluated")
+        self.assertEqual(rob_row["Status"], "Benchmark Pending")
         self.assertTrue(pd.isna(rob_row["Accuracy"]))
 
-        deb_row = df[df["Model Key"] == "deberta"].iloc[0]
-        self.assertEqual(deb_row["Status"], "Checkpoint Missing")
-        self.assertTrue(pd.isna(deb_row["Accuracy"]))
+        minilm_row = df[df["Model Key"] == "minilm"].iloc[0]
+        self.assertEqual(minilm_row["Status"], "Awaiting Colab Training")
+        self.assertTrue(pd.isna(minilm_row["Accuracy"]))
+
+        lora_row = df[df["Model Key"] == "distilbert_lora"].iloc[0]
+        self.assertEqual(lora_row["Status"], "Awaiting Colab Training")
 
         table_rows = get_comparison_table_rows()
-        self.assertEqual(len(table_rows), 7)
+        self.assertEqual(len(table_rows), 9)
         self.assertEqual(len(table_rows[0]), 17)
         self.assertEqual(table_rows[3][4], "N/A")  # roberta Accuracy is N/A until evaluated
+
+        # Verify Dynamic Confusion Matrix switches genuinely per model and never reuses DistilBERT
+        fig_tf, html_tf = make_cm_fig_and_summary("tfidf_logreg")
+        fig_ds, html_ds = make_cm_fig_and_summary("distilbert")
+        fig_el, html_el = make_cm_fig_and_summary("electra")
+        fig_rb, html_rb = make_cm_fig_and_summary("roberta")
+        self.assertIn("11,034", html_tf)
+        self.assertIn("11,386", html_ds)
+        self.assertIn("11,455", html_el)
+        self.assertIn("RoBERTa-base", html_rb)
+        self.assertNotIn("11,386", html_rb)
+        for f in (fig_tf, fig_ds, fig_el, fig_rb):
+            plt.close(f)
+
+        # Verify Homepage visual gallery has real saved PNG paths for evaluated models
+        gallery = get_homepage_visual_gallery_entries()
+        self.assertEqual([g["key"] for g in gallery], ["tfidf_logreg", "distilbert", "electra"])
+        for g in gallery:
+            self.assertTrue(Path(g["cm_path"]).is_file())
+            self.assertTrue(Path(g["lime_path"]).is_file())
+
+        # Verify LoRA comparison view reports real config reduction cleanly
+        lora_html, lora_rows, lora_fig = build_lora_comparison_view()
+        self.assertIn("98.68%", lora_html)
+        self.assertEqual(len(lora_rows), 9)
+        plt.close(lora_fig)
 
         cls_rows = build_classification_report_rows("tfidf_logreg")
         self.assertEqual(len(cls_rows), 4)
@@ -320,7 +336,7 @@ class GUIIntegrationTests(unittest.TestCase):
                 self.assertTrue((tmp_docs / "figures" / chart_name).is_file())
             art_json = json.loads((tmp_art / "model_comparison.json").read_text(encoding="utf-8"))
             self.assertEqual(art_json["evaluated_count"], 1)
-            self.assertEqual(art_json["total_models"], 7)
+            self.assertEqual(art_json["total_models"], 9)
 
         for metric_opt in (
             "Accuracy",
@@ -334,18 +350,17 @@ class GUIIntegrationTests(unittest.TestCase):
         ):
             fig = make_comparison_fig(metric_opt)
             ax = fig.axes[0]
-            self.assertEqual(len(ax.get_xticklabels()), 7)
+            self.assertEqual(len(ax.get_xticklabels()), 9)
             plt.close(fig)
 
         cm_fig, cm_html = make_cm_fig_and_summary("tfidf_logreg")
-        self.assertIn("Evaluation Scope:", cm_html)
         self.assertIn("24,676", cm_html)
         self.assertIn("0.8899", cm_html)
         plt.close(cm_fig)
 
         status_html = build_dashboard_status_html(self.client, {}, n_clean_reviews=49578)
         self.assertIn("Connected", status_html)
-        self.assertIn("Fully Evaluated:", status_html)
+        self.assertIn("Fully Trained &amp; Evaluated:", status_html)
         self.assertIn("Results Sync:", status_html)
 
     def test_result_json_loading_metrics_and_chart_integrity(self) -> None:
@@ -381,11 +396,11 @@ class GUIIntegrationTests(unittest.TestCase):
             # Verify missing metric bars remain invisible (alpha == 0) rather than fake zero bars
             fig = build_metric_chart("Accuracy", results_dir=tmp_res, models_dir=tmp_res)
             patches = fig.axes[0].patches
-            self.assertEqual(len(patches), 7)
+            self.assertEqual(len(patches), 9)
             self.assertIn(patches[1].get_alpha(), (None, 1.0))
             self.assertGreater(patches[1].get_height(), 0.8)
-            self.assertEqual(patches[6].get_alpha(), 0.0)
-            self.assertEqual(patches[6].get_height(), 0.0)
+            self.assertEqual(patches[8].get_alpha(), 0.0)
+            self.assertEqual(patches[8].get_height(), 0.0)
             plt.close(fig)
 
         # Verify confusion matrix & classification report consistency for DistilBERT

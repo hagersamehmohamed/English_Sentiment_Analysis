@@ -74,8 +74,42 @@ MODEL_ORDER: list[tuple[str, str, str]] = [
     ("electra", "ELECTRA-small (google/electra-small-discriminator)", "ELECTRA"),
     ("deberta", "DeBERTa-v3-small (microsoft/deberta-v3-small)", "DeBERTa-v3"),
     ("minilm", "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)", "MiniLM"),
+    ("distilbert_lora", "DistilBERT LoRA (PEFT Adapter)", "DistilBERT LoRA"),
 ]
+FIGURES_DIR = DOCS_DIR / "figures"
 LORA_COMP_DIR = PROJECT_ROOT / "artifacts" / "lora_comparison"
+
+
+def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
+    """Return verified Confusion Matrix and LIME figure file paths per evaluated model."""
+    res = load_all_results()
+    entries: list[dict[str, Any]] = []
+    for key, display_name, short_name in MODEL_ORDER:
+        if key not in res:
+            continue
+        r = res[key]
+        tm = r.get("test_metrics") or r
+        cm = r.get("confusion_matrix")
+        cm_path = FIGURES_DIR / f"cm_{key}.png"
+        lime_name = "lime_baseline_examples.png" if key == "tfidf_logreg" else f"lime_{key}_examples.png"
+        lime_path = FIGURES_DIR / lime_name
+        tn, fp, fn, tp = (int(cm[0][0]), int(cm[0][1]), int(cm[1][0]), int(cm[1][1])) if cm else (0, 0, 0, 0)
+        entries.append(
+            {
+                "key": key,
+                "display_name": display_name,
+                "short_name": short_name,
+                "cm_path": str(cm_path) if cm_path.is_file() else None,
+                "lime_path": str(lime_path) if lime_path.is_file() else None,
+                "accuracy": float(tm["accuracy"]) if tm.get("accuracy") is not None else 0.0,
+                "f1": float(tm["f1"]) if tm.get("f1") is not None else 0.0,
+                "tp": tp,
+                "tn": tn,
+                "fp": fp,
+                "fn": fn,
+            }
+        )
+    return entries
 
 plt.rcParams.update(
     {
@@ -871,7 +905,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         init_lime_fig = make_saved_lime_for_model(best_key)
         init_detail_html = ""
 
-    init_cm_fig, init_cm_metrics_html = make_cm_fig_and_summary(best_key)
+    init_cm_fig, init_cm_metrics_html = make_cm_fig_and_summary(default_model or best_key)
     init_comp_fig = make_comparison_fig("F1-Score")
     init_status_html = build_dashboard_status_html(
         client, meta_state_cache, api_error=init_api_err, n_clean_reviews=n_clean_reviews
@@ -997,6 +1031,41 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                         with gr.Column(scale=1, elem_classes=["dark-card"]):
                             home_lime_plot = gr.Plot(value=init_lime_fig, label="Explainability (LIME)")
 
+                    gr.Markdown(
+                        "#### &#128202; Evaluated Models — Saved Confusion Matrices &amp; LIME Visualizations\n"
+                        "Genuine test-split Confusion Matrices and LIME word-contribution figures saved under `docs/figures/` for each evaluated model."
+                    )
+                    _gallery_entries = get_homepage_visual_gallery_entries()
+                    for _g in _gallery_entries:
+                        with gr.Group(elem_classes=["dark-card"]):
+                            gr.Markdown(
+                                f"**{html_lib.escape(_g['display_name'])}** — "
+                                f"Accuracy: `{_g['accuracy']:.4f}` | F1-Score: `{_g['f1']:.4f}` | "
+                                f"TP `{_g['tp']:,}` · TN `{_g['tn']:,}` · FP `{_g['fp']:,}` · FN `{_g['fn']:,}`"
+                            )
+                            with gr.Row():
+                                gr.Image(
+                                    value=_g["cm_path"],
+                                    type="filepath",
+                                    label=f"{_g['short_name']} — Confusion Matrix (Test Split)",
+                                    interactive=False,
+                                    scale=1,
+                                )
+                                gr.Image(
+                                    value=_g["lime_path"],
+                                    type="filepath",
+                                    label=f"{_g['short_name']} — LIME Feature Contributions",
+                                    interactive=False,
+                                    scale=2,
+                                )
+                    _evaluated_keys = {g["key"] for g in _gallery_entries}
+                    _pending_models = [s for k, _, s in MODEL_ORDER if k not in _evaluated_keys]
+                    if _pending_models:
+                        gr.Markdown(
+                            "*Note: Live prediction & LIME inference are already active for saved checkpoints (`BERT-base`, `RoBERTa`, `ALBERT`), "
+                            f"while full 24,676-review Confusion Matrix figures for {', '.join(_pending_models)} appear automatically once their GPU evaluation finishes.*"
+                        )
+
                     gr.HTML(pipeline_html)
 
                 # --- SECTION B: TRY THE MODEL ---
@@ -1026,7 +1095,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 # --- SECTION C: MODEL COMPARISON ---
                 with gr.Group(visible=False) as sec_comp:
                     with gr.Row():
-                        gr.Markdown("### &#128202; Model Comparison (Baseline + 7 Transformers)")
+                        gr.Markdown("### &#128202; Model Comparison (Baseline + 7 Transformers + LoRA)")
                         comp_refresh_btn = gr.Button("Refresh Comparison & Charts", scale=0)
                     comp_table = gr.Dataframe(value=comp_rows, headers=comp_headers, interactive=False)
                     with gr.Row():
@@ -1067,9 +1136,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                         value=eval_default_choice,
                         label="Select Model",
                     )
+                    eval_init_cm_fig, eval_init_metrics_html = make_cm_fig_and_summary(best_key)
                     with gr.Row():
-                        eval_cm_plot = gr.Plot(value=init_cm_fig, label="Confusion Matrix")
-                        eval_metrics_html = gr.HTML(value=init_cm_metrics_html)
+                        eval_cm_plot = gr.Plot(value=eval_init_cm_fig, label="Confusion Matrix")
+                        eval_metrics_html = gr.HTML(value=eval_init_metrics_html)
                     gr.Markdown("#### Classification Report (Per-Class & Averages)")
                     eval_cls_report_df = gr.Dataframe(
                         value=build_classification_report_rows(best_key),
@@ -1191,6 +1261,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                       5. `google/electra-small-discriminator` (ELECTRA-small)
                       6. `microsoft/deberta-v3-small` (DeBERTa-v3-small)
                       7. `microsoft/MiniLM-L12-H384-uncased` (MiniLM-L12)
+                      8. `distilbert-base-uncased + LoRA` (DistilBERT LoRA PEFT Adapter)
                     - **Bonus Features**: FastAPI backend (`{html_lib.escape(client.base_url)}`), Gradio dashboard, Real-Time NLP live prediction while typing, and LoRA (PEFT) vs Full Fine-Tuning comparison (`notebooks/08_LoRA_vs_Full_Fine_Tuning.ipynb`).
                     """
                     )
@@ -1262,6 +1333,8 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
             status_html = build_dashboard_status_html(
                 client, meta_state_cache, api_error=err, n_clean_reviews=n_clean_reviews
             )
+            cm_fig, cm_html = make_cm_fig_and_summary(home_val)
+            l_html, l_rows, l_fig = build_lora_comparison_view()
             return (
                 gr.update(choices=choices, value=home_val),
                 gr.update(choices=choices, value=try_val),
@@ -1270,6 +1343,11 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                 try_notice,
                 xai_notice,
                 status_html,
+                cm_fig,
+                cm_html,
+                l_html,
+                l_rows,
+                l_fig,
             )
 
         def on_model_selected(selected_key: Optional[str]) -> tuple[str, Any, str]:
@@ -1354,12 +1432,38 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
         demo.load(
             refresh_models_from_api,
             inputs=[home_model, try_model, xai_live_model],
-            outputs=[home_model, try_model, xai_live_model, home_model_notice, try_model_notice, xai_live_notice, sidebar_status_html],
+            outputs=[
+                home_model,
+                try_model,
+                xai_live_model,
+                home_model_notice,
+                try_model_notice,
+                xai_live_notice,
+                sidebar_status_html,
+                home_cm_plot,
+                home_cm_metrics,
+                lora_summary_html,
+                lora_comp_df,
+                lora_param_plot,
+            ],
         )
         refresh_btn.click(
             refresh_models_from_api,
             inputs=[home_model, try_model, xai_live_model],
-            outputs=[home_model, try_model, xai_live_model, home_model_notice, try_model_notice, xai_live_notice, sidebar_status_html],
+            outputs=[
+                home_model,
+                try_model,
+                xai_live_model,
+                home_model_notice,
+                try_model_notice,
+                xai_live_notice,
+                sidebar_status_html,
+                home_cm_plot,
+                home_cm_metrics,
+                lora_summary_html,
+                lora_comp_df,
+                lora_param_plot,
+            ],
         )
 
         def on_home_model_changed(selected_key: Optional[str]):

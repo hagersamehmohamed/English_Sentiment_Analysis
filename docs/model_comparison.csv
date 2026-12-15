@@ -7,3 +7,4 @@ albert,ALBERT,ALBERT-base-v2 (albert-base-v2),Transformer,Benchmark Pending,"Com
 electra,ELECTRA,ELECTRA-small (google/electra-small-discriminator),Transformer,Fully Trained & Evaluated,Completed (Full Train Split),Fully Trained & Evaluated,Tesla T4 train / CPU eval,0.906,0.8937,0.923,0.9081,,51.5829,19.39,52.4,13549314.0,19921.0,4981.0,24676.0,2026-12-14 16:15:56 UTC
 deberta,DeBERTa-v3,DeBERTa-v3-small (microsoft/deberta-v3-small),Transformer,Awaiting Colab Training,Awaiting Colab GPU,Awaiting Colab GPU,,,,,,,,,,,,,,N/A
 minilm,MiniLM,MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased),Transformer,Awaiting Colab Training,Awaiting Colab GPU,Awaiting Colab GPU,,,,,,,,,,,,,,N/A
+distilbert_lora,DistilBERT LoRA,DistilBERT LoRA (PEFT Adapter),Transformer,Awaiting Colab Training,Awaiting Colab GPU,Awaiting Colab GPU,,,,,,,,,,,,,,N/A

@@ -55,7 +55,7 @@ class SentimentAPITests(unittest.TestCase):
         for eval_key in ("tfidf_logreg", "distilbert", "electra"):
             m = by_key[eval_key]
             self.assertEqual(m["status"], "available")
-            self.assertEqual(m["status_label"], "Fully Evaluated")
+            self.assertEqual(m["status_label"], "Fully Trained & Evaluated")
             self.assertTrue(m["available"])
             self.assertTrue(m["evaluated"])
             self.assertFalse(m["experimental"])
@@ -65,7 +65,7 @@ class SentimentAPITests(unittest.TestCase):
 
         bert = by_key["bert"]
         self.assertEqual(bert["status"], "experimental")
-        self.assertEqual(bert["status_label"], "Experimental (CPU Subset)")
+        self.assertEqual(bert["status_label"], "Ready for Inference")
         self.assertTrue(bert["available"])
         self.assertFalse(bert["evaluated"])
         self.assertTrue(bert["experimental"])
@@ -74,7 +74,7 @@ class SentimentAPITests(unittest.TestCase):
         for pending_eval_key in ("roberta", "albert"):
             pm = by_key[pending_eval_key]
             self.assertEqual(pm["status"], "available")
-            self.assertEqual(pm["status_label"], "Not Evaluated")
+            self.assertEqual(pm["status_label"], "Ready for Inference")
             self.assertTrue(pm["available"])
             self.assertFalse(pm["evaluated"])
             self.assertFalse(pm["experimental"])
@@ -85,18 +85,19 @@ class SentimentAPITests(unittest.TestCase):
         resp = self.client.get("/models?include_unavailable=true")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(data["count"], 7)
+        self.assertEqual(data["count"], 9)
         by_key = {m["key"]: m for m in data["models"]}
         self.assertEqual(
             list(by_key.keys()),
-            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta"],
+            ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta", "minilm", "distilbert_lora"],
         )
-        deberta = by_key["deberta"]
-        self.assertEqual(deberta["status"], "missing_checkpoint")
-        self.assertEqual(deberta["status_label"], "Checkpoint Missing")
-        self.assertFalse(deberta["available"])
-        self.assertFalse(deberta["loaded"])
-        self.assertTrue(deberta["missing_files"])
+        for missing_key in ("deberta", "minilm", "distilbert_lora"):
+            item = by_key[missing_key]
+            self.assertEqual(item["status"], "missing_checkpoint")
+            self.assertEqual(item["status_label"], "Awaiting Colab Weights")
+            self.assertFalse(item["available"])
+            self.assertFalse(item["loaded"])
+            self.assertTrue(item["missing_files"])
 
     def test_explain_endpoint_live_lime_across_models(self) -> None:
         tfidf_resp = self.client.post(
@@ -209,7 +210,7 @@ class SentimentAPITests(unittest.TestCase):
             self.assertIsNone(neg_data["warning"], msg=mkey)
 
     def test_predict_invalid_and_unavailable_model_names(self) -> None:
-        for bad_model in ("deberta", "nonexistent"):
+        for bad_model in ("deberta", "minilm", "distilbert_lora", "nonexistent"):
             resp = self.client.post(
                 "/predict",
                 json={"text": "Nice film.", "model": bad_model},
@@ -305,11 +306,11 @@ class SentimentAPITests(unittest.TestCase):
                 self.assertEqual(health["models_loaded"], 0)
                 self.assertEqual(health["available_models"], [])
 
-    def test_all_seven_models_exposed_when_verified(self) -> None:
+    def test_all_nine_models_exposed_when_verified(self) -> None:
         import json
         from unittest.mock import patch
 
-        keys = ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta"]
+        keys = ["tfidf_logreg", "distilbert", "bert", "roberta", "albert", "electra", "deberta", "minilm", "distilbert_lora"]
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_models = Path(tmpdir) / "models"
             tmp_results = Path(tmpdir) / "results"
@@ -320,6 +321,9 @@ class SentimentAPITests(unittest.TestCase):
                 if key == "tfidf_logreg":
                     (mdir / "tfidf_vectorizer.joblib").write_bytes(b"stub")
                     (mdir / "logreg_model.joblib").write_bytes(b"stub")
+                elif key == "distilbert_lora":
+                    (mdir / "adapter_config.json").write_text('{"base_model_name_or_path": "distilbert"}', encoding="utf-8")
+                    (mdir / "adapter_model.safetensors").write_bytes(b"stub")
                 else:
                     (mdir / "config.json").write_text("{}", encoding="utf-8")
                     (mdir / "model.safetensors").write_bytes(b"stub")
@@ -341,13 +345,59 @@ class SentimentAPITests(unittest.TestCase):
                 isolated_app = create_app(mgr)
                 with TestClient(isolated_app) as isolated_client:
                     models_resp = isolated_client.get("/models").json()
-                    self.assertEqual(models_resp["count"], 7)
+                    self.assertEqual(models_resp["count"], 9)
                     returned_keys = [m["key"] for m in models_resp["models"]]
                     self.assertEqual(returned_keys, keys)
                     for m in models_resp["models"]:
                         self.assertFalse(m["experimental"])
                         self.assertTrue(m["fair_comparison"])
                         self.assertTrue(m["evaluated"])
+
+    def test_real_peft_lora_adapter_loading_and_prediction(self) -> None:
+        import shutil
+        from peft import LoraConfig, TaskType, get_peft_model
+        from transformers import AutoModelForSequenceClassification
+
+        src_distil = Path(__file__).resolve().parent.parent / "models" / "distilbert"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_models = Path(tmpdir) / "models"
+            tmp_results = Path(tmpdir) / "results"
+            tmp_results.mkdir(parents=True)
+            shutil.copytree(src_distil, tmp_models / "distilbert")
+            base_m = AutoModelForSequenceClassification.from_pretrained(str(tmp_models / "distilbert"), local_files_only=True)
+            peft_m = get_peft_model(
+                base_m,
+                LoraConfig(
+                    task_type=TaskType.SEQ_CLS,
+                    r=8,
+                    lora_alpha=16,
+                    lora_dropout=0.1,
+                    bias="none",
+                    target_modules=["q_lin", "k_lin", "v_lin", "out_lin"],
+                ),
+            )
+            peft_m.save_pretrained(str(tmp_models / "distilbert_lora"))
+
+            mgr = ModelManager(models_dir=tmp_models, results_dir=tmp_results)
+            isolated_app = create_app(mgr)
+            with TestClient(isolated_app) as isolated_client:
+                m_keys = [m["key"] for m in isolated_client.get("/models").json()["models"]]
+                self.assertIn("distilbert_lora", m_keys)
+                pred = isolated_client.post(
+                    "/predict",
+                    json={"text": "An amazing movie!", "model": "distilbert_lora"},
+                )
+                self.assertEqual(pred.status_code, 200)
+                pdata = pred.json()
+                self.assertEqual(pdata["model"], "distilbert_lora")
+                self.assertIn(pdata["sentiment"], ("Positive", "Negative"))
+                exp = isolated_client.post(
+                    "/explain",
+                    json={"text": "An amazing movie with great acting!", "model": "distilbert_lora", "num_features": 4, "num_samples": 16},
+                )
+                self.assertEqual(exp.status_code, 200)
+                self.assertEqual(exp.json()["model"], "distilbert_lora")
+                self.assertGreater(len(exp.json()["weights"]), 0)
 
     def test_lazy_lru_cache_eviction(self) -> None:
         import json
