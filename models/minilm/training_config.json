@@ -1,0 +1,17 @@
+{
+  "model_key": "minilm",
+  "checkpoint": "microsoft/MiniLM-L12-H384-uncased",
+  "seed": 42,
+  "max_length": 256,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum_steps": 1,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "fp16": true,
+  "bf16": false,
+  "device": "Tesla T4",
+  "training_time_sec": 414.366,
+  "saved_at_utc": "2026-12-15T13:24:04.044075+00:00"
+}
