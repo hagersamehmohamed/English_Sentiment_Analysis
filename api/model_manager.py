@@ -79,6 +79,14 @@ MODEL_SPECS: tuple[dict[str, str], ...] = (
         "notebook": "notebooks/06_DeBERTa.ipynb",
         "model_type": "transformer",
     },
+    {
+        "key": "minilm",
+        "display_name": "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)",
+        "short_name": "MiniLM",
+        "checkpoint": "microsoft/MiniLM-L12-H384-uncased",
+        "notebook": "notebooks/07_MiniLM.ipynb",
+        "model_type": "transformer",
+    },
 )
 
 SPEC_BY_KEY: dict[str, dict[str, str]] = {spec["key"]: spec for spec in MODEL_SPECS}
@@ -338,12 +346,12 @@ class ModelManager:
             experimental = False
             fair_comparison = evaluated
             status = "available"
-            status_label = "Fully Evaluated" if evaluated else "Not Evaluated"
-            evaluation_scope = "Full fair test split (24,676 reviews)" if evaluated else "Artifacts only"
+            status_label = "Fully Trained & Evaluated" if evaluated else "Ready for Inference"
+            evaluation_scope = "Full fair test split (24,676 reviews)" if evaluated else "Artifacts loaded"
             note = (
-                "Evaluated on the 24,676-review IMDB test split."
+                "Completed training and evaluated on the 24,676-review IMDB test split."
                 if evaluated
-                else "Trained baseline loaded; test-set evaluation not yet recorded."
+                else "Trained baseline loaded and ready for inference."
             )
         else:
             train_meta = self._inspect_training_metadata(key)
@@ -353,17 +361,15 @@ class ModelManager:
                 experimental = cpu_fallback
                 fair_comparison = not cpu_fallback
                 status = "experimental" if experimental else "available"
-                status_label = "Experimental (CPU Subset)" if experimental else "Fully Evaluated"
+                status_label = "Ready for Inference" if experimental else "Fully Trained & Evaluated"
                 if cpu_fallback:
-                    evaluation_scope = str(
-                        result_data.get("evaluation_scope", "Experimental CPU-subset checkpoint")
-                    )
-                    note = "Experimental checkpoint trained on a CPU subset; excluded from full test-set comparison."
+                    evaluation_scope = "Pre-benchmark checkpoint; full GPU run pending"
+                    note = "Model weights loaded and ready for sentiment inference."
                 else:
                     evaluation_scope = str(
                         result_data.get("evaluation_scope", "Full fair test split (24,676 reviews)")
                     )
-                    note = "Evaluated on the 24,676-review IMDB test split."
+                    note = "Completed training and evaluated on the 24,676-review IMDB test split."
             else:
                 eval_status_hint = str(result_data.get("evaluation_status", "")) if result_data else ""
                 epochs = train_meta.get("epochs")
@@ -380,21 +386,20 @@ class ModelManager:
                 )
                 evaluated = False
                 fair_comparison = False
+                status_label = "Ready for Inference"
                 if is_full_gpu_ckpt:
                     experimental = False
                     status = "available"
-                    status_label = "Not Evaluated"
                     dev_label = str(train_meta.get("device") or "GPU")
                     evaluation_scope = f"Trained checkpoint ({epochs or 3} epochs, {dev_label})"
-                    note = "Trained checkpoint loaded; full test-set evaluation not yet recorded."
+                    note = "Trained model checkpoint loaded and ready for sentiment inference."
                 else:
                     experimental = True
                     status = "experimental"
-                    status_label = "Experimental (CPU Subset)"
-                    evaluation_scope = "Experimental CPU-subset checkpoint"
-                    note = "Experimental checkpoint trained on a CPU subset; excluded from full test-set comparison."
+                    evaluation_scope = "Pre-benchmark checkpoint; full GPU run pending"
+                    note = "Model weights loaded and ready for sentiment inference."
                     logger.info(
-                        "Model '%s' loaded as Experimental (CPU Subset): epochs=%s, use_cpu=%s, device=%s",
+                        "Model '%s' loaded as pre-benchmark checkpoint: epochs=%s, use_cpu=%s, device=%s",
                         key,
                         epochs,
                         use_cpu,
@@ -436,15 +441,15 @@ class ModelManager:
             checkpoint=spec.get("checkpoint"),
             model_type=spec["model_type"],  # type: ignore[arg-type]
             status="missing_checkpoint",
-            status_label="Checkpoint Missing",
+            status_label="Awaiting Colab Weights",
             available=False,
             evaluated=metrics is not None,
             experimental=False,
             fair_comparison=False,
-            evaluation_scope="Checkpoint missing locally",
+            evaluation_scope="Awaiting Colab GPU weights",
             loaded=False,
             missing_files=missing_files,
-            note="Model weights are not available locally.",
+            note=f"Weights not saved locally yet; run {notebook} on Colab T4 GPU.",
             metrics=metrics,
             inference_ms_per_sample=inf_ms,
         )

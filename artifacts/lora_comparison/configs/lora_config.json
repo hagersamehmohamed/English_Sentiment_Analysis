@@ -1,0 +1,19 @@
+{
+  "base_checkpoint": "distilbert-base-uncased",
+  "task_type": "SEQ_CLS",
+  "r": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.1,
+  "bias": "none",
+  "target_modules": [
+    "q_lin",
+    "k_lin",
+    "v_lin",
+    "out_lin"
+  ],
+  "full_total_params": 66955010,
+  "full_trainable_params": 66955010,
+  "lora_total_params": 67842052,
+  "lora_trainable_params": 887042,
+  "trainable_parameter_reduction_pct": 98.6752
+}
