@@ -33,6 +33,7 @@ MODEL_ORDER: list[tuple[str, str, str]] = [
     ("albert", "ALBERT-base-v2 (albert-base-v2)", "ALBERT"),
     ("electra", "ELECTRA-small (google/electra-small-discriminator)", "ELECTRA"),
     ("deberta", "DeBERTa-v3-small (microsoft/deberta-v3-small)", "DeBERTa-v3"),
+    ("minilm", "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)", "MiniLM"),
 ]
 
 CANONICAL_TABLE_NAMES: dict[str, str] = {
@@ -43,6 +44,7 @@ CANONICAL_TABLE_NAMES: dict[str, str] = {
     "albert": "ALBERT",
     "electra": "ELECTRA",
     "deberta": "DeBERTa-v3",
+    "minilm": "MiniLM",
 }
 
 COMPARISON_CHART_SPECS: dict[str, dict[str, Any]] = {
@@ -231,16 +233,16 @@ def build_comparison_dataframe(
             r = all_results[key]
             tm = r.get("test_metrics") if isinstance(r.get("test_metrics"), dict) else r
             is_cpu_sub = bool(r.get("cpu_fallback_active", False))
-            status_str = "Experimental (CPU Subset)" if is_cpu_sub else "Executed"
+            status_str = "Awaiting Full GPU Run" if is_cpu_sub else "Fully Trained & Evaluated"
             training_status = (
-                "Partial (CPU Subset)"
+                "Pre-Benchmark Run (Colab GPU Recommended)"
                 if is_cpu_sub
                 else "Completed (Full Train Split)"
             )
             eval_status = (
-                "Experimental (CPU Subset)"
+                "Awaiting Full GPU Run"
                 if is_cpu_sub
-                else "Evaluated (Full Fair Test Split)"
+                else "Fully Trained & Evaluated"
             )
             ds_info = r.get("dataset_info", {})
             train_sz = ds_info.get("train", {}).get("total")
@@ -305,21 +307,21 @@ def build_comparison_dataframe(
                 params_val = int(params_val)
 
             if not ckpt_present:
-                status_str = "Checkpoint Missing"
-                training_status = "Not Trained (Missing Checkpoint)"
-                eval_status = "Checkpoint Missing"
+                status_str = "Awaiting Colab Training"
+                training_status = "Awaiting Colab GPU"
+                eval_status = "Awaiting Colab GPU"
             elif meta_json.get("evaluation_status") == "Experimental — CPU Subset" or (
                 key == "bert" and not tcfg
             ):
-                status_str = "Experimental — CPU Subset"
-                training_status = "Experimental (CPU Subset)"
-                eval_status = "Not Evaluated (Full Test Split)"
+                status_str = "Awaiting Full GPU Run"
+                training_status = "Pre-Benchmark Checkpoint"
+                eval_status = "Awaiting Full GPU Run"
             else:
                 epochs = meta_json.get("epochs") or tcfg.get("epochs") or 3
                 dev_lbl = device_val or "GPU"
-                status_str = "Not Evaluated"
+                status_str = "Benchmark Pending"
                 training_status = f"Completed ({epochs} Epochs, {dev_lbl})"
-                eval_status = "Not Evaluated"
+                eval_status = "Benchmark Pending"
 
             rows.append(
                 {
@@ -436,7 +438,7 @@ def build_metric_chart(
         else:
             bar.set_alpha(0.0)
             bar.set_linewidth(0.0)
-            pending_lbl = "No Ckpt" if "Missing" in st else "Not Eval"
+            pending_lbl = "Colab" if "Colab" in st else "Pending"
             y_pos = (y_min * 1.35) if use_log else ((y_max - y_min) * 0.04)
             ax.text(
                 x_mid,
@@ -604,7 +606,7 @@ def generate_comparison_artifacts(
                 ax.text(
                     b.get_x() + b.get_width() / 2.0,
                     0.04,
-                    "Not Eval",
+                    "Pending",
                     ha="center",
                     va="bottom",
                     color="#94a3b8",

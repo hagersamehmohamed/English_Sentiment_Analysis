@@ -115,6 +115,13 @@ TRANSFORMER_SPECS: tuple[dict[str, Any], ...] = (
         "checkpoint": "microsoft/deberta-v3-small",
         "fp16_if_cuda": False,
     },
+    {
+        "key": "minilm",
+        "display_name": "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)",
+        "short_name": "MiniLM",
+        "checkpoint": "microsoft/MiniLM-L12-H384-uncased",
+        "fp16_if_cuda": True,
+    },
 )
 
 
