@@ -1,0 +1,221 @@
+{
+  "model_key": "bert",
+  "display_name": "BERT-base (bert-base-uncased)",
+  "short_name": "BERT-base",
+  "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+  "evaluation_samples": 250,
+  "accuracy": 0.864,
+  "precision": 0.837,
+  "recall": 0.904,
+  "f1": 0.8692,
+  "auroc": 0.952,
+  "average_precision": 0.9575,
+  "confusion_matrix": [
+    [
+      103,
+      22
+    ],
+    [
+      12,
+      113
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.8956521739130435,
+      "recall": 0.824,
+      "f1-score": 0.8583333333333333,
+      "support": 125.0
+    },
+    "Positive": {
+      "precision": 0.837037037037037,
+      "recall": 0.904,
+      "f1-score": 0.8692307692307693,
+      "support": 125.0
+    },
+    "accuracy": 0.864,
+    "macro avg": {
+      "precision": 0.8663446054750403,
+      "recall": 0.864,
+      "f1-score": 0.8637820512820513,
+      "support": 250.0
+    },
+    "weighted avg": {
+      "precision": 0.8663446054750402,
+      "recall": 0.864,
+      "f1-score": 0.8637820512820513,
+      "support": 250.0
+    }
+  },
+  "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_bert.png",
+  "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_bert.png",
+  "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_bert.png",
+  "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_bert_examples.png",
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9515,
+      "text_snippet": "I just watched the DVD of this award winning film. One Life Stand is a stark drama that through it's pace, black and white shots and atmospheric music, paints a very compelling and honest picture. It's a story about life's dilemma's around power, sex and control highlighted by a few sad lonely lives. The mother (very well acted by Maureen Carr) is uptight and drawn in on herself. The father only appears on the side-l...",
+      "weights": [
+        {
+          "word": "also",
+          "weight": 0.0322
+        },
+        {
+          "word": "hidden",
+          "weight": 0.0289
+        },
+        {
+          "word": "wants",
+          "weight": 0.0235
+        },
+        {
+          "word": "poor",
+          "weight": -0.0114
+        },
+        {
+          "word": "details",
+          "weight": 0.0075
+        },
+        {
+          "word": "Glasgow",
+          "weight": 0.0064
+        },
+        {
+          "word": "his",
+          "weight": 0.003
+        },
+        {
+          "word": "walk",
+          "weight": 0.0023
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.973,
+      "text_snippet": "It seems that some viewers assume that the only thing which can make the viewer dislike this movie is the graphic violence. In fact violence, both disturbing and cartoonish, is the last of \"Oldboy\"'s deep flaws. The characters are unidimensional, underdeveloped, primitive. The \"intensity\", an obsession and a goal in itself with this director, is served up with the cheapest of means. Let's not confuse a mindless shot ...",
+      "weights": [
+        {
+          "word": "plethora",
+          "weight": -0.0641
+        },
+        {
+          "word": "bunches",
+          "weight": -0.0406
+        },
+        {
+          "word": "audience",
+          "weight": -0.0391
+        },
+        {
+          "word": "revelations",
+          "weight": -0.0326
+        },
+        {
+          "word": "violence",
+          "weight": 0.0269
+        },
+        {
+          "word": "continue",
+          "weight": -0.0243
+        },
+        {
+          "word": "graphic",
+          "weight": 0.0179
+        },
+        {
+          "word": "familiar",
+          "weight": 0.0118
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9366,
+      "text_snippet": "Since I am not a big Steven Seagal fan, I thought this was a pretty good movie. It is apparent that his fans are very displeased with this drama that lacks an over abundance of martial arts and brute force. Gailard Sartain plays a self claimed patriot leader of a militia in a standoff with the ATF for weapons violations. He surrenders with the intentions of releasing a deadly virus. Seagal is a former CIA agent turne...",
+      "weights": [
+        {
+          "word": "fans",
+          "weight": 0.0308
+        },
+        {
+          "word": "big",
+          "weight": 0.0288
+        },
+        {
+          "word": "appearances",
+          "weight": 0.0273
+        },
+        {
+          "word": "American",
+          "weight": -0.0101
+        },
+        {
+          "word": "is",
+          "weight": 0.01
+        },
+        {
+          "word": "weapons",
+          "weight": 0.0099
+        },
+        {
+          "word": "martial",
+          "weight": 0.0081
+        },
+        {
+          "word": "surrenders",
+          "weight": -0.0053
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.951,
+      "text_snippet": "I missed the full four hour version when it was originally released in theaters because it played one week. I had to settle for seeing the shorter two and a half hour version a year or so later and was left stunned by what I saw. I left the theater thinking I had witnessed a masterpiece and wondering what the full version was like. The full version is mostly good but it has sequences that are so incredibly dull that ...",
+      "weights": [
+        {
+          "word": "no",
+          "weight": -0.1842
+        },
+        {
+          "word": "beautiful",
+          "weight": 0.1691
+        },
+        {
+          "word": "back",
+          "weight": -0.1569
+        },
+        {
+          "word": "were",
+          "weight": -0.133
+        },
+        {
+          "word": "mad",
+          "weight": -0.0938
+        },
+        {
+          "word": "include",
+          "weight": 0.0218
+        },
+        {
+          "word": "instead",
+          "weight": -0.0188
+        },
+        {
+          "word": "or",
+          "weight": -0.0183
+        }
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-15T22:57:34.264201+00:00"
+}

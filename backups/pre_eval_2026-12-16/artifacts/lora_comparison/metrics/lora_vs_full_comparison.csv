@@ -1,0 +1,3 @@
+method,base_checkpoint,device,training_time_sec,model_size_mb,total_params,trainable_params,accuracy,precision,recall,f1,inference_time_sec,inference_ms_per_sample,confusion_matrix,adapter_size_mb
+Full Fine-Tuning,distilbert-base-uncased,Tesla T4,426.416,256.11,66955010,66955010,0.915,0.9121,0.9197,0.9159,49.246,1.9957,"[[11165, 1100], [997, 11414]]",
+LoRA (PEFT),distilbert-base-uncased,Tesla T4,398.663,4.076,67842052,887042,0.9093,0.9007,0.9212,0.9109,57.858,2.3447,"[[11005, 1260], [978, 11433]]",4.076

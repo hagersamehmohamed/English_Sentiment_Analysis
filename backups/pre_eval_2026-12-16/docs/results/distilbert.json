@@ -1,0 +1,330 @@
+{
+  "model_key": "distilbert",
+  "model_name": "DistilBERT (distilbert-base-uncased)",
+  "display_name": "DistilBERT (distilbert-base-uncased)",
+  "short_name": "DistilBERT",
+  "checkpoint": "distilbert-base-uncased",
+  "model_type": "transformer",
+  "device": "Tesla T4",
+  "cpu_fallback_active": false,
+  "evaluation_scope": "Full fair test split (24,676 reviews)",
+  "evaluation_status": "Fully Evaluated",
+  "seed": 42,
+  "epochs": 3,
+  "max_length": 256,
+  "batch_size": 16,
+  "learning_rate": 2e-05,
+  "dataset_info": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  },
+  "val_metrics": {
+    "accuracy": 0.9127,
+    "precision": 0.915,
+    "recall": 0.9102,
+    "f1": 0.9126
+  },
+  "test_metrics": {
+    "accuracy": 0.915424,
+    "precision": 0.914685,
+    "recall": 0.917412,
+    "f1": 0.916047
+  },
+  "accuracy": 0.9154,
+  "precision": 0.9147,
+  "recall": 0.9174,
+  "f1": 0.916,
+  "confusion_matrix": [
+    [
+      11203,
+      1062
+    ],
+    [
+      1025,
+      11386
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9161759895322211,
+      "recall": 0.9134121483897268,
+      "f1-score": 0.9147919813824359,
+      "support": 12265.0
+    },
+    "Positive": {
+      "precision": 0.9146850899742931,
+      "recall": 0.9174119732495367,
+      "f1-score": 0.9160465022728188,
+      "support": 12411.0
+    },
+    "accuracy": 0.9154238936618577,
+    "macro avg": {
+      "precision": 0.9154305397532572,
+      "recall": 0.9154120608196318,
+      "f1-score": 0.9154192418276274,
+      "support": 24676.0
+    },
+    "weighted avg": {
+      "precision": 0.9154261291653284,
+      "recall": 0.9154238936618577,
+      "f1-score": 0.915422953127068,
+      "support": 24676.0
+    }
+  },
+  "training_time_sec": 440.17,
+  "training_time_seconds": 440.17,
+  "inference_time_sec": 48.48,
+  "inference_ms_per_sample": 1.9647,
+  "inference_samples_per_sec": 508.99,
+  "total_params": 66955010,
+  "trainable_params": 66955010,
+  "model_size_mb": 256.11,
+  "evaluation_samples": 24676,
+  "saved_at_utc": "2026-12-13T15:16:17.379642+00:00",
+  "evaluated_at_utc": "2026-12-13T15:16:17.379642+00:00",
+  "error_examples": [
+    {
+      "category": "Correct Positive",
+      "test_index": 22176,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "This sequel is brilliant and is the last film Donald Pleasance (Dr.Loomis) worked on before his death. I loved the new direction the film took with the story instead of just Michael Myers wanting to kill his family. I love this whole series and apart from the first and second movies this is by far the best."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 9467,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9978,
+      "text_snippet": "Even though I have great interest in Biblical movies, I was bored to death every minute of the movie. Everything is bad. The movie is too long, the acting is most of the time a Joke and the script is horrible. I did not get the point in mixing the story about Abraham and Noah together. So if you value your time and sanity stay away from this horror."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 11858,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9988,
+      "text_snippet": "This movie was pure genius. John Waters is brilliant. It is hilarious and I am not sick of it even after seeing it about 20 times since I bought it a few months ago. The acting is great, although Ricki Lake could have been better. And Johnny Depp is magnificent. He is such a beautiful man and a very talented actor. And seeing most of Johnny's movies, this is probably my favorite. I give it 9.5/10. Rent it today!"
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 20142,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9976,
+      "text_snippet": "Forget everything that you have ever read about the Mallachi Brothers' straight-to-video release \"Snakes on a Train,\" especially if it was a negative review. This movie is way more fun than the movie that it obviously rips off: \"Snakes on a Plane.\" Frankly, I am surprised that more people aren't rhapsodizing about this low-budget Asylum Release. Instead, most reviews that I've read have nothing kind or critically worthwhile to say except the usua..."
+    }
+  ],
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "This sequel is brilliant and is the last film Donald Pleasance (Dr.Loomis) worked on before his death. I loved the new direction the film took with the story instead of just Michael Myers wanting to kill his family. I love this whole series and apart from the first and second movies this is by far the best.",
+      "weights": [
+        {
+          "word": "sequel",
+          "weight": -0.0921
+        },
+        {
+          "word": "best",
+          "weight": 0.0883
+        },
+        {
+          "word": "love",
+          "weight": 0.0795
+        },
+        {
+          "word": "second",
+          "weight": 0.0744
+        },
+        {
+          "word": "the",
+          "weight": 0.0646
+        },
+        {
+          "word": "This",
+          "weight": 0.0626
+        },
+        {
+          "word": "to",
+          "weight": 0.0571
+        },
+        {
+          "word": "last",
+          "weight": -0.0495
+        },
+        {
+          "word": "kill",
+          "weight": -0.0405
+        },
+        {
+          "word": "from",
+          "weight": 0.0401
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9978,
+      "text_snippet": "Even though I have great interest in Biblical movies, I was bored to death every minute of the movie. Everything is bad. The movie is too long, the acting is most of the time a Joke and the script is horrible. I did not get the point in mixing the story about Abraham and Noah together. So if you value your time and sanity stay away from this horror.",
+      "weights": [
+        {
+          "word": "minute",
+          "weight": -0.0753
+        },
+        {
+          "word": "though",
+          "weight": -0.0628
+        },
+        {
+          "word": "time",
+          "weight": -0.0565
+        },
+        {
+          "word": "bored",
+          "weight": -0.0508
+        },
+        {
+          "word": "value",
+          "weight": -0.0479
+        },
+        {
+          "word": "about",
+          "weight": 0.0462
+        },
+        {
+          "word": "is",
+          "weight": -0.0457
+        },
+        {
+          "word": "have",
+          "weight": -0.0366
+        },
+        {
+          "word": "horrible",
+          "weight": -0.0304
+        },
+        {
+          "word": "So",
+          "weight": 0.0246
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9988,
+      "text_snippet": "This movie was pure genius. John Waters is brilliant. It is hilarious and I am not sick of it even after seeing it about 20 times since I bought it a few months ago. The acting is great, although Ricki Lake could have been better. And Johnny Depp is magnificent. He is such a beautiful man and a very talented actor. And seeing most of Johnny's movies, this is probably my favorite. I give it 9.5/10. Rent it today!",
+      "weights": [
+        {
+          "word": "was",
+          "weight": 0.0277
+        },
+        {
+          "word": "Lake",
+          "weight": 0.027
+        },
+        {
+          "word": "months",
+          "weight": 0.0268
+        },
+        {
+          "word": "actor",
+          "weight": -0.0234
+        },
+        {
+          "word": "favorite",
+          "weight": 0.018
+        },
+        {
+          "word": "been",
+          "weight": 0.0139
+        },
+        {
+          "word": "acting",
+          "weight": -0.0128
+        },
+        {
+          "word": "after",
+          "weight": 0.0128
+        },
+        {
+          "word": "my",
+          "weight": 0.0103
+        },
+        {
+          "word": "He",
+          "weight": -0.0048
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9976,
+      "text_snippet": "Forget everything that you have ever read about the Mallachi Brothers' straight-to-video release \"Snakes on a Train,\" especially if it was a negative review. This movie is way more fun than the movie that it obviously rips off: \"Snakes on a Plane.\" Frankly, I am surprised that more people aren't rhapsodizing about this low-budget Asylum Release. Instead, most reviews that I've read have nothing kind or critically worthwhile to say except the usua...",
+      "weights": [
+        {
+          "word": "all",
+          "weight": -0.0029
+        },
+        {
+          "word": "surpassed",
+          "weight": -0.0025
+        },
+        {
+          "word": "Frankly",
+          "weight": -0.0022
+        },
+        {
+          "word": "collects",
+          "weight": -0.0022
+        },
+        {
+          "word": "on",
+          "weight": -0.0015
+        },
+        {
+          "word": "league",
+          "weight": -0.0013
+        },
+        {
+          "word": "swallows",
+          "weight": -0.001
+        },
+        {
+          "word": "exactly",
+          "weight": -0.0007
+        },
+        {
+          "word": "start",
+          "weight": -0.0003
+        },
+        {
+          "word": "put",
+          "weight": 0.0002
+        }
+      ]
+    }
+  ]
+}

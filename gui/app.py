@@ -77,9 +77,10 @@ MODEL_ORDER: list[tuple[str, str, str]] = [
     ("distilbert_lora", "DistilBERT LoRA (PEFT Adapter)", "DistilBERT LoRA"),
 ]
 FIGURES_DIR = DOCS_DIR / "figures"
-LORA_COMP_DIR = PROJECT_ROOT / "artifacts" / "lora_comparison"
-SUPP_EVAL_DIR = PROJECT_ROOT / "artifacts" / "supplemental_eval"
-ILLUST_VIS_DIR = PROJECT_ROOT / "artifacts" / "illustrative_visuals"
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+LORA_COMP_DIR = ARTIFACTS_DIR / "lora_comparison"
+SUPP_EVAL_DIR = ARTIFACTS_DIR / "supplemental_eval"
+ILLUST_VIS_DIR = ARTIFACTS_DIR / "illustrative_visuals"
 
 
 def load_supplemental_manifest() -> dict[str, Any]:

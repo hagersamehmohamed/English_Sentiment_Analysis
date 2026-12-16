@@ -1,0 +1,128 @@
+{
+  "generated_at_utc": "2026-12-15T22:50:33.843684+00:00",
+  "training_distilbert_png": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\training_distilbert.png",
+  "models": {
+    "tfidf_logreg": {
+      "model_key": "tfidf_logreg",
+      "provenance": "Full 24,676-sample test evaluation",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\cm_tfidf_logreg.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\lime_baseline_examples.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_tfidf_logreg.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_tfidf_logreg.png",
+      "auroc": 0.9582,
+      "ap": 0.9567
+    },
+    "distilbert": {
+      "model_key": "distilbert",
+      "provenance": "CM/LIME from full 24,676-sample eval; ROC/PR from 250-review stratified probe",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\cm_distilbert.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\lime_distilbert_examples.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_distilbert.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_distilbert.png",
+      "auroc_probe": 0.9699,
+      "ap_probe": 0.9649
+    },
+    "electra": {
+      "model_key": "electra",
+      "provenance": "CM/LIME from full 24,676-sample eval; ROC/PR from 250-review stratified probe",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\cm_electra.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\lime_electra_examples.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_electra.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_electra.png",
+      "auroc_probe": 0.9624,
+      "ap_probe": 0.9605
+    },
+    "distilbert_lora": {
+      "model_key": "distilbert_lora",
+      "provenance": "CM/LIME from full 24,676-sample eval; ROC/PR from 250-review stratified probe",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\cm_distilbert_lora.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\docs\\figures\\lime_distilbert_lora_examples.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_distilbert_lora.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_distilbert_lora.png",
+      "auroc_probe": 0.9538,
+      "ap_probe": 0.9452
+    },
+    "distilbert_full_ft": {
+      "model_key": "distilbert_full_ft",
+      "provenance": "CM from full 24,676-sample Colab T4 evaluation (08); ROC/PR from 250-review stratified probe",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_distilbert_full_ft.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_distilbert_full_ft.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_distilbert_full_ft.png",
+      "accuracy": 0.915,
+      "f1": 0.9159,
+      "confusion_matrix": [
+        [
+          11165,
+          1100
+        ],
+        [
+          997,
+          11414
+        ]
+      ],
+      "auroc_probe": 0.9713,
+      "ap_probe": 0.9697
+    },
+    "minilm": {
+      "model_key": "minilm",
+      "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+      "probe_json": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\minilm_probe.json",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_minilm.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_minilm.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_minilm.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_minilm_examples.png",
+      "accuracy_probe": 0.908,
+      "f1_probe": 0.9119,
+      "auroc_probe": 0.9687,
+      "ap_probe": 0.9684
+    },
+    "bert": {
+      "model_key": "bert",
+      "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+      "probe_json": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\bert_probe.json",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_bert.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_bert.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_bert.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_bert_examples.png",
+      "accuracy_probe": 0.864,
+      "f1_probe": 0.8692,
+      "auroc_probe": 0.952,
+      "ap_probe": 0.9575
+    },
+    "roberta": {
+      "model_key": "roberta",
+      "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+      "probe_json": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\roberta_probe.json",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_roberta.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_roberta.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_roberta.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_roberta_examples.png",
+      "accuracy_probe": 0.94,
+      "f1_probe": 0.9421,
+      "auroc_probe": 0.984,
+      "ap_probe": 0.9824
+    },
+    "albert": {
+      "model_key": "albert",
+      "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+      "probe_json": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\albert_probe.json",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_albert.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_albert.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_albert.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_albert_examples.png",
+      "accuracy_probe": 0.912,
+      "f1_probe": 0.9154,
+      "auroc_probe": 0.9748,
+      "ap_probe": 0.9749
+    },
+    "deberta": {
+      "model_key": "deberta",
+      "provenance": "Illustrative template only (no local trained weights in models/deberta/)",
+      "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\illustrative_visuals\\cm_deberta_illustrative.png",
+      "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\illustrative_visuals\\roc_deberta_illustrative.png",
+      "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\illustrative_visuals\\pr_deberta_illustrative.png",
+      "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\illustrative_visuals\\lime_deberta_illustrative.png"
+    }
+  },
+  "multi_model_roc_pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\multi_model_roc_pr_probe.png"
+}

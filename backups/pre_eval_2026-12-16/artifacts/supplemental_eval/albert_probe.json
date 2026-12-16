@@ -1,0 +1,221 @@
+{
+  "model_key": "albert",
+  "display_name": "ALBERT-base-v2 (albert-base-v2)",
+  "short_name": "ALBERT",
+  "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+  "evaluation_samples": 250,
+  "accuracy": 0.912,
+  "precision": 0.8815,
+  "recall": 0.952,
+  "f1": 0.9154,
+  "auroc": 0.9748,
+  "average_precision": 0.9749,
+  "confusion_matrix": [
+    [
+      109,
+      16
+    ],
+    [
+      6,
+      119
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9478260869565217,
+      "recall": 0.872,
+      "f1-score": 0.9083333333333333,
+      "support": 125.0
+    },
+    "Positive": {
+      "precision": 0.8814814814814815,
+      "recall": 0.952,
+      "f1-score": 0.9153846153846154,
+      "support": 125.0
+    },
+    "accuracy": 0.912,
+    "macro avg": {
+      "precision": 0.9146537842190017,
+      "recall": 0.9119999999999999,
+      "f1-score": 0.9118589743589743,
+      "support": 250.0
+    },
+    "weighted avg": {
+      "precision": 0.9146537842190017,
+      "recall": 0.912,
+      "f1-score": 0.9118589743589743,
+      "support": 250.0
+    }
+  },
+  "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_albert.png",
+  "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_albert.png",
+  "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_albert.png",
+  "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_albert_examples.png",
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "text_snippet": "I believe John Houston's \"The Dead\" is a true classic. Not only was it Houston's final film, he is quoted as saying \"all I know about film making is in this film.\" The story, closely adapted from \"Dubliners\" by James Joyce, is a great ensemble piece featuring sterling performances by Angelica Houston, John's daughter, and a cast of English and Irish actors who bring the story to life. This is a film that should be pa...",
+      "weights": [
+        {
+          "word": "should",
+          "weight": -0.1075
+        },
+        {
+          "word": "that",
+          "weight": 0.0632
+        },
+        {
+          "word": "final",
+          "weight": 0.0576
+        },
+        {
+          "word": "recommend",
+          "weight": 0.0489
+        },
+        {
+          "word": "Irish",
+          "weight": 0.0361
+        },
+        {
+          "word": "to",
+          "weight": 0.0314
+        },
+        {
+          "word": "be",
+          "weight": -0.0204
+        },
+        {
+          "word": "of",
+          "weight": 0.0155
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9997,
+      "text_snippet": "Blindingly stupid guff from the formerly talented John Hughes, who'll soon be making a film with the sperm from 'Look Who's Talking' if his stars get any younger. He recycles the 'Home Alone' formula yet again to produce this idiotic comedy, in which a baby makes his way around Chicago while inept kidnappers Joe Mantegna, Joe Pantoliano and Brian Haley try to catch him, along the way enduring much tiresome slapstick....",
+      "weights": [
+        {
+          "word": "sperm",
+          "weight": -0.0655
+        },
+        {
+          "word": "s",
+          "weight": 0.0348
+        },
+        {
+          "word": "glaring",
+          "weight": -0.0293
+        },
+        {
+          "word": "re",
+          "weight": -0.0255
+        },
+        {
+          "word": "comedy",
+          "weight": -0.0238
+        },
+        {
+          "word": "and",
+          "weight": -0.0172
+        },
+        {
+          "word": "who",
+          "weight": 0.0099
+        },
+        {
+          "word": "laugh",
+          "weight": -0.0083
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "It's partly bad luck for \"Illuminata\" that it comes out after \"Shakespeare in Love\" as it deals with virtually the same themes of life as art, art as life and the Magic of the Theatre and the same archetypal Foibles of Theater Folk, but a whole lot more ponderously. There are scenes that come alive, as a play develops and gets reinterpreted by a writer's life, but there's a whole lot of Orson Welles-ish ego in this p...",
+      "weights": [
+        {
+          "word": "dark",
+          "weight": 0.1148
+        },
+        {
+          "word": "villain",
+          "weight": 0.0615
+        },
+        {
+          "word": "bad",
+          "weight": -0.0602
+        },
+        {
+          "word": "disrobe",
+          "weight": -0.028
+        },
+        {
+          "word": "Theatre",
+          "weight": -0.0265
+        },
+        {
+          "word": "actor",
+          "weight": -0.0184
+        },
+        {
+          "word": "it",
+          "weight": -0.0109
+        },
+        {
+          "word": "originally",
+          "weight": -0.0031
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9993,
+      "text_snippet": "I missed the full four hour version when it was originally released in theaters because it played one week. I had to settle for seeing the shorter two and a half hour version a year or so later and was left stunned by what I saw. I left the theater thinking I had witnessed a masterpiece and wondering what the full version was like. The full version is mostly good but it has sequences that are so incredibly dull that ...",
+      "weights": [
+        {
+          "word": "find",
+          "weight": -0.1461
+        },
+        {
+          "word": "watch",
+          "weight": 0.0718
+        },
+        {
+          "word": "be",
+          "weight": -0.0703
+        },
+        {
+          "word": "down",
+          "weight": -0.0645
+        },
+        {
+          "word": "seeing",
+          "weight": 0.0617
+        },
+        {
+          "word": "air",
+          "weight": -0.0611
+        },
+        {
+          "word": "Perhaps",
+          "weight": 0.048
+        },
+        {
+          "word": "witnessed",
+          "weight": 0.0292
+        }
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-15T23:03:52.037333+00:00"
+}
