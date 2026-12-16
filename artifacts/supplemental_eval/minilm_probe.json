@@ -1,0 +1,221 @@
+{
+  "model_key": "minilm",
+  "display_name": "MiniLM-L12 (microsoft/MiniLM-L12-H384-uncased)",
+  "short_name": "MiniLM",
+  "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+  "evaluation_samples": 250,
+  "accuracy": 0.908,
+  "precision": 0.875,
+  "recall": 0.952,
+  "f1": 0.9119,
+  "auroc": 0.9687,
+  "average_precision": 0.9684,
+  "confusion_matrix": [
+    [
+      108,
+      17
+    ],
+    [
+      6,
+      119
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9473684210526315,
+      "recall": 0.864,
+      "f1-score": 0.9037656903765691,
+      "support": 125.0
+    },
+    "Positive": {
+      "precision": 0.875,
+      "recall": 0.952,
+      "f1-score": 0.9118773946360154,
+      "support": 125.0
+    },
+    "accuracy": 0.908,
+    "macro avg": {
+      "precision": 0.9111842105263157,
+      "recall": 0.9079999999999999,
+      "f1-score": 0.9078215425062922,
+      "support": 250.0
+    },
+    "weighted avg": {
+      "precision": 0.9111842105263158,
+      "recall": 0.908,
+      "f1-score": 0.9078215425062922,
+      "support": 250.0
+    }
+  },
+  "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_minilm.png",
+  "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_minilm.png",
+  "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_minilm.png",
+  "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_minilm_examples.png",
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9934,
+      "text_snippet": "this film was brilliant! i absolutely loved it! wesley snipes was great for this role - and i'm sure blade 2 would be just as good. blade is by far one of my favorite action/horror movies out there! and if you havent seen it yet, and like vampires and blood (all that stuff) you should really rent it, because i assure you that you'll love it!",
+      "weights": [
+        {
+          "word": "if",
+          "weight": 0.0218
+        },
+        {
+          "word": "there",
+          "weight": 0.0157
+        },
+        {
+          "word": "i",
+          "weight": -0.0155
+        },
+        {
+          "word": "vampires",
+          "weight": 0.0154
+        },
+        {
+          "word": "just",
+          "weight": 0.0153
+        },
+        {
+          "word": "yet",
+          "weight": -0.0135
+        },
+        {
+          "word": "role",
+          "weight": -0.01
+        },
+        {
+          "word": "that",
+          "weight": -0.0076
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9928,
+      "text_snippet": "Want a great recipe for failure? Take a crappy, leftist political plot, add in some weak & completely undeveloped characters and then throw in the worst sequences a movie has ever known. Let stew for a week (the amount of time probably spent making this trash). The result is 'Steal This Movie,' a cinematic experience that takes bad movies to dangerous and exotically low places never before conceived. This movie utter...",
+      "weights": [
+        {
+          "word": "out",
+          "weight": -0.006
+        },
+        {
+          "word": "you",
+          "weight": -0.0059
+        },
+        {
+          "word": "respect",
+          "weight": 0.0023
+        },
+        {
+          "word": "exotically",
+          "weight": 0.0022
+        },
+        {
+          "word": "appreciate",
+          "weight": 0.002
+        },
+        {
+          "word": "all",
+          "weight": 0.0016
+        },
+        {
+          "word": "making",
+          "weight": 0.0014
+        },
+        {
+          "word": "sequences",
+          "weight": 0.0005
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9922,
+      "text_snippet": "I saw this movie when it first came to the theaters in 1988 and though I knew it wasn't of award winning caliber...I kinda liked it. It tales the tale of 5 former cub scouts reuniting to take on the one task they never got to finish as kids - which is to climb Mt. Whitehead. Of course now the cub scouts are all grown up and have developed their personalities in a variety of ways, but none too differently than they we...",
+      "weights": [
+        {
+          "word": "the",
+          "weight": 0.1894
+        },
+        {
+          "word": "in",
+          "weight": 0.1761
+        },
+        {
+          "word": "liked",
+          "weight": 0.1477
+        },
+        {
+          "word": "were",
+          "weight": -0.1344
+        },
+        {
+          "word": "knew",
+          "weight": 0.0843
+        },
+        {
+          "word": "clean",
+          "weight": -0.0696
+        },
+        {
+          "word": "well",
+          "weight": -0.0424
+        },
+        {
+          "word": "playboy",
+          "weight": -0.0214
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9923,
+      "text_snippet": "I missed the full four hour version when it was originally released in theaters because it played one week. I had to settle for seeing the shorter two and a half hour version a year or so later and was left stunned by what I saw. I left the theater thinking I had witnessed a masterpiece and wondering what the full version was like. The full version is mostly good but it has sequences that are so incredibly dull that ...",
+      "weights": [
+        {
+          "word": "Perhaps",
+          "weight": -0.2099
+        },
+        {
+          "word": "visions",
+          "weight": 0.0837
+        },
+        {
+          "word": "like",
+          "weight": 0.0447
+        },
+        {
+          "word": "better",
+          "weight": 0.0381
+        },
+        {
+          "word": "us",
+          "weight": 0.0283
+        },
+        {
+          "word": "was",
+          "weight": 0.0161
+        },
+        {
+          "word": "pulled",
+          "weight": 0.0023
+        },
+        {
+          "word": "air",
+          "weight": 0.0021
+        }
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-15T22:54:15.918422+00:00"
+}

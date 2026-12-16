@@ -420,6 +420,51 @@ class GUIIntegrationTests(unittest.TestCase):
         self.assertEqual(distil_cls[0][4] + distil_cls[1][4], 24676)
         self.assertAlmostEqual(_compute_inference_speed({"inference_ms_per_sample": 2.0}), 500.0, places=2)
 
+    def test_supplemental_and_illustrative_visuals_all_ten_models(self) -> None:
+        import matplotlib.pyplot as plt
+        from gui.app import (
+            MODEL_ORDER,
+            get_eval_curve_paths,
+            get_eval_figure_paths,
+            load_probe_result,
+            load_supplemental_manifest,
+            make_cm_fig_and_summary,
+        )
+
+        manifest = load_supplemental_manifest()
+        self.assertTrue(Path(manifest["training_distilbert_png"]).is_file())
+        self.assertTrue(Path(manifest["multi_model_roc_pr_path"]).is_file())
+
+        all_keys = [k for k, _, _ in MODEL_ORDER] + ["distilbert_full_ft"]
+        self.assertEqual(len(all_keys), 10)
+        for mkey in all_keys:
+            cm_path, lime_path = get_eval_figure_paths(mkey)
+            roc_path, pr_path, train_path, provenance = get_eval_curve_paths(mkey)
+            self.assertIsNotNone(cm_path, f"Missing CM image for {mkey}")
+            self.assertTrue(Path(cm_path).is_file(), f"CM path does not exist for {mkey}: {cm_path}")
+            self.assertIsNotNone(roc_path, f"Missing ROC image for {mkey}")
+            self.assertTrue(Path(roc_path).is_file(), f"ROC path does not exist for {mkey}: {roc_path}")
+            self.assertIsNotNone(pr_path, f"Missing PR image for {mkey}")
+            self.assertTrue(Path(pr_path).is_file(), f"PR path does not exist for {mkey}: {pr_path}")
+            if mkey != "distilbert_full_ft":
+                self.assertIsNotNone(lime_path, f"Missing LIME image for {mkey}")
+                self.assertTrue(Path(lime_path).is_file(), f"LIME path does not exist for {mkey}: {lime_path}")
+            self.assertTrue(provenance)
+            if mkey == "distilbert":
+                self.assertIsNotNone(train_path)
+                self.assertTrue(Path(train_path).is_file())
+
+            cm_fig, cm_html = make_cm_fig_and_summary(mkey)
+            self.assertNotIn(">N/A<", cm_html)
+            if mkey in {"bert", "roberta", "albert", "minilm"}:
+                probe = load_probe_result(mkey)
+                self.assertIsNotNone(probe)
+                self.assertEqual(probe["evaluation_samples"], 250)
+                self.assertIn("250-Review Stratified CPU Probe", cm_html)
+            elif mkey == "deberta":
+                self.assertIn("Illustrative Visual Template", cm_html)
+            plt.close(cm_fig)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

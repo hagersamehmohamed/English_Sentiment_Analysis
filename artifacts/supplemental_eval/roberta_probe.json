@@ -1,0 +1,221 @@
+{
+  "model_key": "roberta",
+  "display_name": "RoBERTa-base (roberta-base)",
+  "short_name": "RoBERTa",
+  "provenance": "Real predictions from local saved checkpoint on 250-review stratified test.csv sample (SEED=42); kept separate from full 24,676-review fair comparison table.",
+  "evaluation_samples": 250,
+  "accuracy": 0.94,
+  "precision": 0.9104,
+  "recall": 0.976,
+  "f1": 0.9421,
+  "auroc": 0.984,
+  "average_precision": 0.9824,
+  "confusion_matrix": [
+    [
+      113,
+      12
+    ],
+    [
+      3,
+      122
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9741379310344828,
+      "recall": 0.904,
+      "f1-score": 0.9377593360995851,
+      "support": 125.0
+    },
+    "Positive": {
+      "precision": 0.9104477611940298,
+      "recall": 0.976,
+      "f1-score": 0.9420849420849421,
+      "support": 125.0
+    },
+    "accuracy": 0.94,
+    "macro avg": {
+      "precision": 0.9422928461142563,
+      "recall": 0.94,
+      "f1-score": 0.9399221390922636,
+      "support": 250.0
+    },
+    "weighted avg": {
+      "precision": 0.9422928461142562,
+      "recall": 0.94,
+      "f1-score": 0.9399221390922636,
+      "support": 250.0
+    }
+  },
+  "cm_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\cm_roberta.png",
+  "roc_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\roc_roberta.png",
+  "pr_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\pr_roberta.png",
+  "lime_path": "C:\\Users\\PC\\Videos\\project AI2\\English_Sentiment_Analysis_backup_2026-12-06\\artifacts\\supplemental_eval\\figures\\lime_roberta_examples.png",
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "There was a time when not all animation was Disney or Pixar. Its so nice to see this wonderful film again and I actually got hold of a good, reasonable copy on DVD. Be careful as its out of the public domain and there are some really bad copies around.I got a very good copy by a company called Flashbacks and its quite good. In the old days I watched it on black and white on TV and its magic to see it in colour. Very ...",
+      "weights": [
+        {
+          "word": "company",
+          "weight": 0.0059
+        },
+        {
+          "word": "hard",
+          "weight": 0.0052
+        },
+        {
+          "word": "spoils",
+          "weight": 0.0032
+        },
+        {
+          "word": "see",
+          "weight": 0.0028
+        },
+        {
+          "word": "copies",
+          "weight": -0.0016
+        },
+        {
+          "word": "really",
+          "weight": 0.0015
+        },
+        {
+          "word": "you",
+          "weight": -0.0008
+        },
+        {
+          "word": "believe",
+          "weight": 0.0001
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9993,
+      "text_snippet": "\"Bar Hopping\" seems to be trying to be about the stereotypical bar tender and lay \"shrink\" serving up pearls of wisdom followed by example vignettes played out by the cast. However, this turkey is a jumbled mess with a script full of simple-minded cliched nonsense: Hard to follow, herky-jerky flow, unsatisfying, and not worth the time. (D)",
+      "weights": [
+        {
+          "word": "nonsense",
+          "weight": -0.0134
+        },
+        {
+          "word": "played",
+          "weight": -0.0058
+        },
+        {
+          "word": "jerky",
+          "weight": -0.0053
+        },
+        {
+          "word": "Hopping",
+          "weight": 0.0051
+        },
+        {
+          "word": "this",
+          "weight": -0.0045
+        },
+        {
+          "word": "and",
+          "weight": 0.0044
+        },
+        {
+          "word": "be",
+          "weight": -0.0016
+        },
+        {
+          "word": "minded",
+          "weight": -0.0014
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9987,
+      "text_snippet": "It was only the second year of the Academy but already they were voting politically - Jeanne Eagels' brilliant performance in this creaky early talkie had to make do with an Oscar nom and the statuette went to the worst performance ever to win - Mary Pickford's in COQUETTE. The only existing print was a work print without music or final editing, but wherever it's shown, Eagels stuns and captivates with her beguiling,...",
+      "weights": [
+        {
+          "word": "came",
+          "weight": 0.0667
+        },
+        {
+          "word": "creaky",
+          "weight": -0.035
+        },
+        {
+          "word": "music",
+          "weight": 0.0296
+        },
+        {
+          "word": "full",
+          "weight": 0.0275
+        },
+        {
+          "word": "It",
+          "weight": -0.014
+        },
+        {
+          "word": "nom",
+          "weight": 0.0057
+        },
+        {
+          "word": "page",
+          "weight": 0.0055
+        },
+        {
+          "word": "worst",
+          "weight": -0.0002
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9976,
+      "text_snippet": "I missed the full four hour version when it was originally released in theaters because it played one week. I had to settle for seeing the shorter two and a half hour version a year or so later and was left stunned by what I saw. I left the theater thinking I had witnessed a masterpiece and wondering what the full version was like. The full version is mostly good but it has sequences that are so incredibly dull that ...",
+      "weights": [
+        {
+          "word": "your",
+          "weight": -0.2204
+        },
+        {
+          "word": "Whether",
+          "weight": 0.2009
+        },
+        {
+          "word": "sequences",
+          "weight": -0.1969
+        },
+        {
+          "word": "stand",
+          "weight": -0.1789
+        },
+        {
+          "word": "We",
+          "weight": -0.0789
+        },
+        {
+          "word": "release",
+          "weight": 0.0501
+        },
+        {
+          "word": "ran",
+          "weight": -0.0442
+        },
+        {
+          "word": "instead",
+          "weight": 0.0157
+        }
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-15T23:00:29.580869+00:00"
+}
