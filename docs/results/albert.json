@@ -5,20 +5,352 @@
   "short_name": "ALBERT",
   "checkpoint": "albert-base-v2",
   "model_type": "transformer",
-  "device": "Tesla T4",
+  "device": "Tesla T4 train / CPU eval",
   "cpu_fallback_active": false,
+  "evaluation_scope": "Full fair test split (24,676 reviews)",
+  "evaluation_status": "Fully Evaluated",
+  "seed": 42,
   "epochs": 3,
   "max_length": 256,
   "batch_size": 16,
-  "accuracy": null,
-  "precision": null,
-  "recall": null,
-  "f1": null,
+  "learning_rate": 2e-05,
+  "dataset_info": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.926041,
+    "precision": 0.920814,
+    "recall": 0.933204,
+    "f1": 0.926968
+  },
+  "accuracy": 0.926,
+  "precision": 0.9208,
+  "recall": 0.9332,
+  "f1": 0.927,
+  "confusion_matrix": [
+    [
+      11269,
+      996
+    ],
+    [
+      829,
+      11582
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9314762770705902,
+      "recall": 0.9187933143090093,
+      "f1-score": 0.9250913270122727,
+      "support": 12265.0
+    },
+    "Positive": {
+      "precision": 0.9208141198918747,
+      "recall": 0.933204415437918,
+      "f1-score": 0.9269678658609788,
+      "support": 12411.0
+    },
+    "accuracy": 0.9260414978116388,
+    "macro avg": {
+      "precision": 0.9261451984812324,
+      "recall": 0.9259988648734636,
+      "f1-score": 0.9260295964366257,
+      "support": 24676.0
+    },
+    "weighted avg": {
+      "precision": 0.926113656194231,
+      "recall": 0.9260414978116388,
+      "f1-score": 0.9260351478767276,
+      "support": 24676.0
+    }
+  },
+  "training_time_sec": null,
   "training_time_seconds": null,
-  "model_size_mb": 46.754,
+  "inference_time_sec": 10889.4172,
+  "inference_ms_per_sample": 441.2959,
+  "inference_samples_per_sec": 2.27,
   "total_params": 11685122,
-  "evaluation_samples": null,
-  "evaluation_status": "Evaluation Pending",
+  "trainable_params": 11685122,
+  "model_size_mb": 46.754,
+  "evaluation_samples": 24676,
   "saved_at_utc": "2026-12-13T17:00:24.822841+00:00",
-  "note": "Trained for 3 epochs on Tesla T4; full 24,676-sample test evaluation pending."
+  "evaluated_at_utc": "2026-12-16T22:43:20.650736+00:00",
+  "error_examples": [
+    {
+      "category": "Correct Positive",
+      "test_index": 14967,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9996,
+      "text_snippet": "My wife and I watched this marvelous movie this evening because we will watch Russian Dolls tomorrow and the first is important to see before the second. We both loved The Spaniah Apartment and will enjoy following some of the characters through the early years of their lives-now in St. Pertersburg, Russia. We both identified slightly with the rough framework of the story because we were students, Florence Italy for us, so the script was not comp..."
+    },
+    {
+      "category": "Correct Positive",
+      "test_index": 20271,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "text_snippet": "Last time I checked in here I think there was no more than one comment. I'm very glad that more people have caught on this flick now,and even more so about you all digging it as well. I caught this the night of Christmas 2004,and I found myself unable to change the channel on my TV,even though it was an Asian flick-and I'm-sadly but truly-very used not to give any chance to any Off-Hollywood products. I did that night,though,and I thank God deepl..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 1015,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9997,
+      "text_snippet": "I sat through all 2 hours. I do not know what was worse, the awful plot, the lame characters or the hawaiian hottie that Eddie's 11 yearold kid and 80 year old grandpa made sexual advances toward. The money spent on this was just flushed down the throne. Matty Simmons should be ashamed. The original idea for this movie was \"A Swiss Family Griswold\" and it somehow turned into this mess. The only bright spot is that it's ratings were so bad we will..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 10585,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9997,
+      "text_snippet": "This movie makes \"Glitter\" look like \"Schindler's List.\" Tarantino and the Weinsteins really need to consider more carefully before putting their names on a product. Green-lighting a P.O.S. like this, regardless of the friendships involved, is just bad business. Larry Bishop needs to be kept away from a movie camera at all costs. Writer/director/producer/actor Bishop shows that his skills are inadequate for any of those jobs. A vanity project gon..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 9370,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "text_snippet": "Lois Weber's film \"Hypocrites\" was and still kind of is a very bold and daring film. I enjoyed it and was very impressed by the filming and story of it. The priest sees the hypocrisy of the people in his church and tries to show them the \"naked\" truth. The people are appalled when he reveals the naked statue portraying truth, after failing to lead them to it and the few that did, help along the way. The people do not want to face the truth that t..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 10117,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "text_snippet": "I love this show. I watched every episode last year. I bought the DVDs. And I tune into to watch tonight and I see for some reason you have retooled this great show. And you have taken what made it work and ruined it. You took one of the best aspects of the show away which was the 4 friends. Sam, Sully, Lizzy and Piper. I love the other characters as well, but they are good in small dozes like Derek, Darcy and even Sully. It is like the show lost..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 22060,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9995,
+      "text_snippet": "This is the kind of movie that you rent when you are incredibly tired, or impaired in some other way... The acting in this movie is so bad it seems intentional, and to let you know how bad the special effects are, there is one scene when the puppets are coming alive where you can see most of a hand holding the puppet, moving it about. The movie looked as if it was filmed with a camcorder. When I saw this movie for the first time, a fistfight near..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 22741,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9995,
+      "text_snippet": "Haggard: The Movie is the real life story of Ryan Dunn, and his girlfriend who cheated on him, also with the help from his two friend, 1. A skate boarder who lives for nothing, and, 2. A trying-to-be funny scientist (which doesn't really work) played by Bam Margera and Brandom Dicamillo. The film Haggard The Movie also has a lot of the characters from Jackass, etc, but to say it was written by Bam Margera and Co. this is a very weak attempt, seem..."
+    }
+  ],
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9996,
+      "text_snippet": "My wife and I watched this marvelous movie this evening because we will watch Russian Dolls tomorrow and the first is important to see before the second. We both loved The Spaniah Apartment and will enjoy following some of the characters through the early years of their lives-now in St. Pertersburg, Russia. We both identified slightly with the rough framework of the story because we were students, Florence Italy for us, so the script was not comp...",
+      "weights": [
+        {
+          "word": "much",
+          "weight": 0.0725
+        },
+        {
+          "word": "can",
+          "weight": -0.0695
+        },
+        {
+          "word": "distance",
+          "weight": 0.0674
+        },
+        {
+          "word": "Russia",
+          "weight": 0.0438
+        },
+        {
+          "word": "universals",
+          "weight": -0.0367
+        },
+        {
+          "word": "are",
+          "weight": -0.0361
+        },
+        {
+          "word": "because",
+          "weight": 0.023
+        },
+        {
+          "word": "trap",
+          "weight": -0.0215
+        },
+        {
+          "word": "some",
+          "weight": 0.0182
+        },
+        {
+          "word": "Our",
+          "weight": -0.012
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9997,
+      "text_snippet": "I sat through all 2 hours. I do not know what was worse, the awful plot, the lame characters or the hawaiian hottie that Eddie's 11 yearold kid and 80 year old grandpa made sexual advances toward. The money spent on this was just flushed down the throne. Matty Simmons should be ashamed. The original idea for this movie was \"A Swiss Family Griswold\" and it somehow turned into this mess. The only bright spot is that it's ratings were so bad we will...",
+      "weights": [
+        {
+          "word": "SAVES",
+          "weight": -0.0045
+        },
+        {
+          "word": "ashamed",
+          "weight": -0.0044
+        },
+        {
+          "word": "somehow",
+          "weight": -0.0034
+        },
+        {
+          "word": "hottie",
+          "weight": -0.0025
+        },
+        {
+          "word": "be",
+          "weight": -0.0024
+        },
+        {
+          "word": "bad",
+          "weight": -0.0023
+        },
+        {
+          "word": "advances",
+          "weight": 0.0021
+        },
+        {
+          "word": "for",
+          "weight": -0.0003
+        },
+        {
+          "word": "Simmons",
+          "weight": -0.0001
+        },
+        {
+          "word": "through",
+          "weight": 0.0
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "text_snippet": "Lois Weber's film \"Hypocrites\" was and still kind of is a very bold and daring film. I enjoyed it and was very impressed by the filming and story of it. The priest sees the hypocrisy of the people in his church and tries to show them the \"naked\" truth. The people are appalled when he reveals the naked statue portraying truth, after failing to lead them to it and the few that did, help along the way. The people do not want to face the truth that t...",
+      "weights": [
+        {
+          "word": "art",
+          "weight": 0.0004
+        },
+        {
+          "word": "it",
+          "weight": 0.0002
+        },
+        {
+          "word": "found",
+          "weight": 0.0002
+        },
+        {
+          "word": "hypocrisy",
+          "weight": 0.0001
+        },
+        {
+          "word": "this",
+          "weight": 0.0001
+        },
+        {
+          "word": "not",
+          "weight": 0.0001
+        },
+        {
+          "word": "are",
+          "weight": 0.0001
+        },
+        {
+          "word": "acting",
+          "weight": 0.0001
+        },
+        {
+          "word": "getting",
+          "weight": 0.0
+        },
+        {
+          "word": "anything",
+          "weight": -0.0
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9995,
+      "text_snippet": "This is the kind of movie that you rent when you are incredibly tired, or impaired in some other way... The acting in this movie is so bad it seems intentional, and to let you know how bad the special effects are, there is one scene when the puppets are coming alive where you can see most of a hand holding the puppet, moving it about. The movie looked as if it was filmed with a camcorder. When I saw this movie for the first time, a fistfight near...",
+      "weights": [
+        {
+          "word": "movies",
+          "weight": -0.1608
+        },
+        {
+          "word": "flick",
+          "weight": -0.1322
+        },
+        {
+          "word": "effects",
+          "weight": -0.1168
+        },
+        {
+          "word": "this",
+          "weight": 0.1116
+        },
+        {
+          "word": "special",
+          "weight": -0.1014
+        },
+        {
+          "word": "tired",
+          "weight": -0.0909
+        },
+        {
+          "word": "and",
+          "weight": 0.0764
+        },
+        {
+          "word": "you",
+          "weight": 0.0506
+        },
+        {
+          "word": "The",
+          "weight": -0.0219
+        },
+        {
+          "word": "recommend",
+          "weight": 0.0108
+        }
+      ]
+    }
+  ]
 }

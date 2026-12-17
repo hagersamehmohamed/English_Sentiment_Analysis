@@ -2,23 +2,355 @@
   "model_key": "roberta",
   "model_name": "RoBERTa-base (roberta-base)",
   "display_name": "RoBERTa-base (roberta-base)",
-  "short_name": "RoBERTa-base",
+  "short_name": "RoBERTa",
   "checkpoint": "roberta-base",
   "model_type": "transformer",
-  "device": "Tesla T4",
+  "device": "Tesla T4 train / CPU eval",
   "cpu_fallback_active": false,
+  "evaluation_scope": "Full fair test split (24,676 reviews)",
+  "evaluation_status": "Fully Evaluated",
+  "seed": 42,
   "epochs": 3,
   "max_length": 256,
   "batch_size": 16,
-  "accuracy": null,
-  "precision": null,
-  "recall": null,
-  "f1": null,
+  "learning_rate": 2e-05,
+  "dataset_info": {
+    "train": {
+      "total": 19921,
+      "neg": 9945,
+      "pos": 9976
+    },
+    "val": {
+      "total": 4981,
+      "neg": 2486,
+      "pos": 2495
+    },
+    "test": {
+      "total": 24676,
+      "neg": 12265,
+      "pos": 12411
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.938685,
+    "precision": 0.935781,
+    "recall": 0.942793,
+    "f1": 0.939274
+  },
+  "accuracy": 0.9387,
+  "precision": 0.9358,
+  "recall": 0.9428,
+  "f1": 0.9393,
+  "confusion_matrix": [
+    [
+      11462,
+      803
+    ],
+    [
+      710,
+      11701
+    ]
+  ],
+  "classification_report": {
+    "Negative": {
+      "precision": 0.9416694051922445,
+      "recall": 0.9345291479820628,
+      "f1-score": 0.9380856897327823,
+      "support": 12265.0
+    },
+    "Positive": {
+      "precision": 0.9357805502239284,
+      "recall": 0.9427926839094352,
+      "f1-score": 0.9392735300020069,
+      "support": 12411.0
+    },
+    "accuracy": 0.9386853622953477,
+    "macro avg": {
+      "precision": 0.9387249777080864,
+      "recall": 0.938660915945749,
+      "f1-score": 0.9386796098673946,
+      "support": 24676.0
+    },
+    "weighted avg": {
+      "precision": 0.938707556472364,
+      "recall": 0.9386853622953477,
+      "f1-score": 0.9386831239028807,
+      "support": 24676.0
+    }
+  },
+  "training_time_sec": null,
   "training_time_seconds": null,
-  "model_size_mb": 478.915,
+  "inference_time_sec": 10014.3026,
+  "inference_ms_per_sample": 405.8317,
+  "inference_samples_per_sec": 2.46,
   "total_params": 124647170,
-  "evaluation_samples": null,
-  "evaluation_status": "Evaluation Pending",
+  "trainable_params": 124647170,
+  "model_size_mb": 478.915,
+  "evaluation_samples": 24676,
   "saved_at_utc": "2026-12-13T16:29:35.144894+00:00",
-  "note": "Trained for 3 epochs on Tesla T4; full 24,676-sample test evaluation pending."
+  "evaluated_at_utc": "2026-12-17T02:58:13.946768+00:00",
+  "error_examples": [
+    {
+      "category": "Correct Positive",
+      "test_index": 16301,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9991,
+      "text_snippet": "This is probably my favourite TV show ever. I love all the characters, especially Alex, who is the PERFECT woman! Always makes me laugh and feel good when I watch this show. There is just something about it that is amazing, hard to describe. It seems some or all of the episodes synchronise with music albums as well. Here are a few examples. (The episodes start again when they end - but DON'T play end credits until the very end, but always play th..."
+    },
+    {
+      "category": "Correct Positive",
+      "test_index": 14330,
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9991,
+      "text_snippet": "This tough-to-see little picture played at the Mods & Rockers 2007 festival. It is a wonderful and loving look at Harry Nilsson, using many famous faces who sit for interviews, rarely seen TV performances and behind-the-scenes footage of Nilsson at work. There's even a few shots from \"Son Of Dracula\". This movie is the final and fitting tribute to one of the finest voices, the most clever songwriter and the funniest man in popular music. It's a c..."
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 2446,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9994,
+      "text_snippet": "I've seen several of these body snatcher type movies, but none was nearly as bad as this one. No thrill, no FX, bad acting, bad photography, bad sound, bad everything. Blue Jello eats'em all!"
+    },
+    {
+      "category": "Correct Negative",
+      "test_index": 7626,
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9994,
+      "text_snippet": "OK I have to admit that I quite enjoyed House of the Dead despite its well documented failings. This however was the worst film I have seen since Demons at the Door. Compared to DATD the effects are vastly superior. However the plot is weak, the acting reminiscent of everyone's favourite, the porn film, and the decisions and actions of the \"characters\" consistently verge on the moronic. I feel like trying out Uwe Boll's latest cinematic outings j..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 7373,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "'Ernest Saves Christmas' is comedian Ernest's Christmas special film. In this film, Ernest has to find a successor to Santa Claus in order for Christmas to continue. Along the way, he meets a young girl who is a thief and who ends up stealing something very important of Santa's (I won't tell you what that is; you'll just have to watch the film for yourself). Like most Ernest films, there is a lot of slapstick humor involved. This film is probably..."
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "test_index": 10967,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "I was wondering if there was a place or a link that someone can send me or post for me so i can watch this show . it seems to be a missing show i have been looking for years now its about oz and a girl who has to help save it . it was really good . but i found a good oz type thing on the web but i cant find it again or seem to remember a lot of it due to being years and was thinking that this one maybe it and from reading all this it sounds good ..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 22060,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9993,
+      "text_snippet": "This is the kind of movie that you rent when you are incredibly tired, or impaired in some other way... The acting in this movie is so bad it seems intentional, and to let you know how bad the special effects are, there is one scene when the puppets are coming alive where you can see most of a hand holding the puppet, moving it about. The movie looked as if it was filmed with a camcorder. When I saw this movie for the first time, a fistfight near..."
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "test_index": 14322,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9993,
+      "text_snippet": "Yes, indeed we have a winner- a winner in best dumb-action-movie! The only reason I chose to vote a 10 for this movie is because it's so incredibly bad-made that it actually becomes funny. \"Night Hunter\" is basically about Jack Cutter, a Vampire hunter (Vampire hunters have been in his generation for centuries, apparently), and his mission, being that he has to kill the last remaining Vampires. This movie contains one of the cheesiest scenes I ha..."
+    }
+  ],
+  "lime_examples": [
+    {
+      "category": "Correct Positive",
+      "true_label": "Positive",
+      "pred_label": "Positive",
+      "confidence": 0.9991,
+      "text_snippet": "This is probably my favourite TV show ever. I love all the characters, especially Alex, who is the PERFECT woman! Always makes me laugh and feel good when I watch this show. There is just something about it that is amazing, hard to describe. It seems some or all of the episodes synchronise with music albums as well. Here are a few examples. (The episodes start again when they end - but DON'T play end credits until the very end, but always play th...",
+      "weights": [
+        {
+          "word": "the",
+          "weight": 0.0218
+        },
+        {
+          "word": "Double",
+          "weight": -0.0153
+        },
+        {
+          "word": "synchronise",
+          "weight": 0.0126
+        },
+        {
+          "word": "hard",
+          "weight": 0.0115
+        },
+        {
+          "word": "in",
+          "weight": 0.0111
+        },
+        {
+          "word": "they",
+          "weight": 0.0099
+        },
+        {
+          "word": "credits",
+          "weight": -0.009
+        },
+        {
+          "word": "Love",
+          "weight": 0.0065
+        },
+        {
+          "word": "opening",
+          "weight": 0.0024
+        },
+        {
+          "word": "watch",
+          "weight": 0.0015
+        }
+      ]
+    },
+    {
+      "category": "Correct Negative",
+      "true_label": "Negative",
+      "pred_label": "Negative",
+      "confidence": 0.9994,
+      "text_snippet": "I've seen several of these body snatcher type movies, but none was nearly as bad as this one. No thrill, no FX, bad acting, bad photography, bad sound, bad everything. Blue Jello eats'em all!",
+      "weights": [
+        {
+          "word": "bad",
+          "weight": -0.0216
+        },
+        {
+          "word": "this",
+          "weight": -0.0164
+        },
+        {
+          "word": "body",
+          "weight": 0.0134
+        },
+        {
+          "word": "of",
+          "weight": -0.0128
+        },
+        {
+          "word": "snatcher",
+          "weight": -0.0115
+        },
+        {
+          "word": "Jello",
+          "weight": 0.0105
+        },
+        {
+          "word": "eats",
+          "weight": -0.0103
+        },
+        {
+          "word": "No",
+          "weight": -0.0094
+        },
+        {
+          "word": "nearly",
+          "weight": 0.007
+        },
+        {
+          "word": "these",
+          "weight": 0.0065
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Positive)",
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.999,
+      "text_snippet": "'Ernest Saves Christmas' is comedian Ernest's Christmas special film. In this film, Ernest has to find a successor to Santa Claus in order for Christmas to continue. Along the way, he meets a young girl who is a thief and who ends up stealing something very important of Santa's (I won't tell you what that is; you'll just have to watch the film for yourself). Like most Ernest films, there is a lot of slapstick humor involved. This film is probably...",
+      "weights": [
+        {
+          "word": "This",
+          "weight": 0.0187
+        },
+        {
+          "word": "Claus",
+          "weight": 0.0173
+        },
+        {
+          "word": "love",
+          "weight": 0.0167
+        },
+        {
+          "word": "t",
+          "weight": 0.015
+        },
+        {
+          "word": "just",
+          "weight": 0.008
+        },
+        {
+          "word": "it",
+          "weight": -0.0073
+        },
+        {
+          "word": "you",
+          "weight": -0.0057
+        },
+        {
+          "word": "order",
+          "weight": -0.0056
+        },
+        {
+          "word": "afraid",
+          "weight": 0.0049
+        },
+        {
+          "word": "best",
+          "weight": -0.0016
+        }
+      ]
+    },
+    {
+      "category": "Incorrect (False Negative)",
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9993,
+      "text_snippet": "This is the kind of movie that you rent when you are incredibly tired, or impaired in some other way... The acting in this movie is so bad it seems intentional, and to let you know how bad the special effects are, there is one scene when the puppets are coming alive where you can see most of a hand holding the puppet, moving it about. The movie looked as if it was filmed with a camcorder. When I saw this movie for the first time, a fistfight near...",
+      "weights": [
+        {
+          "word": "If",
+          "weight": -0.175
+        },
+        {
+          "word": "terrible",
+          "weight": -0.1664
+        },
+        {
+          "word": "friends",
+          "weight": 0.1539
+        },
+        {
+          "word": "bad",
+          "weight": -0.1438
+        },
+        {
+          "word": "looked",
+          "weight": -0.1142
+        },
+        {
+          "word": "tired",
+          "weight": -0.1077
+        },
+        {
+          "word": "coming",
+          "weight": 0.0695
+        },
+        {
+          "word": "was",
+          "weight": -0.0507
+        },
+        {
+          "word": "calling",
+          "weight": -0.0318
+        },
+        {
+          "word": "depended",
+          "weight": 0.0094
+        }
+      ]
+    }
+  ]
 }
