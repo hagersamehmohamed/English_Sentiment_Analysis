@@ -4,17 +4,25 @@ The Gradio Blocks GUI (`gui/app.py`) preserves the dark cinematic dashboard desi
 
 ## Prerequisites
 
-Use the project virtual environment `.venv` from the repository root:
+Open PowerShell in the repository root and use the existing virtual environment `.venv`:
 
 ```powershell
-cd C:\Users\VICTUS\Downloads\English_Sentiment_Analysis_backup_2026-12-06\English_Sentiment_Analysis_backup_2026-12-06
+cd C:\Users\PC\Videos\project AI2\English_Sentiment_Analysis_backup_2026-12-06
 ```
 
 > **Windows Note:** Both `api/` and `gui/` automatically clear problematic antivirus `SSLKEYLOGFILE` device paths inside the Python process at startup, so no global Windows environment changes are required.
 
 ---
 
-## Step 1 — Start the FastAPI Backend
+## Option A — One-Click Launcher (Recommended)
+
+Double-click **`Start_GUI.bat`** (or run `.\Start_GUI.bat` in PowerShell). It starts FastAPI (`http://127.0.0.1:8000`), waits for `/health`, starts the Gradio GUI (`http://127.0.0.1:7860`), and opens the dashboard in your browser. Run **`Stop_GUI.bat`** to stop both local servers cleanly.
+
+---
+
+## Option B — Manual Terminal Startup
+
+### Step 1 — Start the FastAPI Backend
 
 Open **Terminal 1** in the project root and start Uvicorn:
 
@@ -25,16 +33,14 @@ Open **Terminal 1** in the project root and start Uvicorn:
 Verify the backend is ready:
 * Swagger UI: `http://127.0.0.1:8000/docs`
 * Health Check: `http://127.0.0.1:8000/health`
-* Available Models: `http://127.0.0.1:8000/models`
+* Available Models: `http://127.0.0.1:8000/models?include_unavailable=true`
 
----
-
-## Step 2 — Launch the Gradio GUI
+### Step 2 — Launch the Gradio GUI
 
 Open **Terminal 2** in the project root and launch the GUI:
 
 ```powershell
-.venv\Scripts\python.exe -m gui.app
+.venv\Scripts\python.exe -m gui.app --host 127.0.0.1 --port 7860 --api-url http://127.0.0.1:8000
 ```
 
 Then open the Gradio dashboard in your browser:
@@ -45,18 +51,15 @@ Then open the Gradio dashboard in your browser:
 By default, the GUI connects to `http://127.0.0.1:8000`. You can override the API URL or GUI host/port using either an environment variable or CLI flags:
 
 ```powershell
-# Using an environment variable
 $env:SENTIMENT_API_URL = "http://127.0.0.1:8000"
-.venv\Scripts\python.exe -m gui.app
-
-# Or using CLI flags
 .venv\Scripts\python.exe -m gui.app --host 127.0.0.1 --port 7860 --api-url http://127.0.0.1:8000
 ```
 
 ---
 
-## Available Models & Experimental Notice
+## Dynamic Model Discovery & Evaluation Sync
 
-* `tfidf_logreg` (**TF-IDF + Logistic Regression (Baseline)**): Fully evaluated on the 24,676-review test split (`Accuracy 0.8893`, `F1 0.8899`).
-* `bert` (**BERT-base (`bert-base-uncased`)**): Marked as **Experimental CPU-Subset** in both the model selector and prediction card because it was trained on a 1,500-sample CPU subset for 1 epoch and is missing full evaluation JSON.
-* Other Transformer models (`distilbert`, `roberta`, `albert`, `electra`, `deberta`) are intentionally hidden until verified trained artifacts are added.
+* The GUI reads evaluation metrics, confusion matrices, classification reports, ROC/PR probes, and LIME explanations dynamically from `docs/results/*.json`, `artifacts/model_comparison.{csv,json}`, `artifacts/supplemental_eval/`, and `docs/figures/`.
+* Models with verified 24,676-review evaluations display **Fully Trained & Evaluated** badges and full metrics.
+* `bert` (`models/bert/`) is marked as a **Pre-Benchmark Checkpoint** (`Awaiting Full GPU Run`) in comparison tables because its local weights came from a 1-epoch CPU subset run (`1,500` samples); its live inference works while its full 24,676-review comparison metrics remain pending.
+* `deberta` (`models/deberta/`) is marked **Awaiting Colab Training** / **Awaiting Colab GPU** until trained weights are saved locally; the API cleanly returns HTTP `400 model_not_available` if requested.

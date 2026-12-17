@@ -169,9 +169,12 @@ def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
     res = load_all_results()
     comp_df = build_comparison_dataframe(results_dir=RESULTS_DIR, models_dir=MODELS_DIR)
     row_by_key = {row["Model Key"]: row for _, row in comp_df.iterrows()}
+    supp_models = load_supplemental_manifest().get("models", {})
     entries: list[dict[str, Any]] = []
     for key, display_name, short_name in MODEL_ORDER:
         cm_path, lime_path = get_eval_figure_paths(key)
+        roc_path, pr_path, train_curve_path, supp_prov = get_eval_curve_paths(key)
+        supp_m = supp_models.get(key, {})
         row = row_by_key.get(key)
         status_str = str(row["Evaluation Status"]) if row is not None else "Pending Eval"
         train_status = str(row["Training Status"]) if row is not None else "Pending"
@@ -182,6 +185,7 @@ def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
             tm = r.get("test_metrics") or r
             cm = r.get("confusion_matrix")
             tn, fp, fn, tp = (int(cm[0][0]), int(cm[0][1]), int(cm[1][0]), int(cm[1][1])) if cm else (0, 0, 0, 0)
+            auroc_val = supp_m.get("auroc") if supp_m.get("auroc") is not None else supp_m.get("auroc_probe")
             entries.append(
                 {
                     "key": key,
@@ -192,6 +196,10 @@ def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
                     "training_status": train_status,
                     "cm_path": cm_path,
                     "lime_path": lime_path,
+                    "roc_path": roc_path,
+                    "pr_path": pr_path,
+                    "training_curve_path": train_curve_path,
+                    "auroc": float(auroc_val) if auroc_val is not None else None,
                     "accuracy": float(tm["accuracy"]) if tm.get("accuracy") is not None else None,
                     "f1": float(tm["f1"]) if tm.get("f1") is not None else None,
                     "tp": tp,
@@ -204,22 +212,25 @@ def get_homepage_visual_gallery_entries() -> list[dict[str, Any]]:
             )
         else:
             probe = load_probe_result(key)
-            supp_m = load_supplemental_manifest().get("models", {}).get(key, {})
+            is_illus = "Illustrative" in supp_prov or (key == "deberta" and probe is None)
             entries.append(
                 {
                     "key": key,
                     "display_name": display_name,
                     "short_name": short_name,
                     "evaluated": False,
+                    "is_probe": bool(probe),
+                    "is_illustrative": is_illus,
                     "status": status_str,
                     "training_status": train_status,
                     "cm_path": cm_path,
                     "lime_path": lime_path,
-                    "roc_path": str(supp_m["roc_path"]) if supp_m.get("roc_path") and Path(supp_m["roc_path"]).is_file() else None,
-                    "pr_path": str(supp_m["pr_path"]) if supp_m.get("pr_path") and Path(supp_m["pr_path"]).is_file() else None,
-                    "provenance": str(supp_m.get("provenance") or ""),
+                    "roc_path": roc_path,
+                    "pr_path": pr_path,
+                    "provenance": supp_prov,
                     "accuracy": probe.get("accuracy") if probe else None,
                     "f1": probe.get("f1") if probe else None,
+                    "auroc": probe.get("auroc") if probe else None,
                     "tp": int(probe["confusion_matrix"][1][1]) if probe and probe.get("confusion_matrix") else None,
                     "tn": int(probe["confusion_matrix"][0][0]) if probe and probe.get("confusion_matrix") else None,
                     "fp": int(probe["confusion_matrix"][0][1]) if probe and probe.get("confusion_matrix") else None,
@@ -1367,8 +1378,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                     _supp_manifest = load_supplemental_manifest()
                     _full_ft_probe = load_probe_result("distilbert_full_ft")
                     if _full_ft_probe:
-                        _full_ft_m = _full_ft_probe.get("metrics", {})
-                        _full_ft_c = _full_ft_probe.get("cm", {})
+                        _ft_cm = _full_ft_probe.get("confusion_matrix") or [[0, 0], [0, 0]]
+                        _ft_supp = _supp_manifest.get("models", {}).get("distilbert_full_ft", {})
+                        _ft_cm_p, _ = get_eval_figure_paths("distilbert_full_ft")
+                        _ft_roc_p, _ft_pr_p, _ft_train_p, _ = get_eval_curve_paths("distilbert_full_ft")
                         _pending_entries.append(
                             {
                                 "key": "distilbert_full_ft",
@@ -1379,20 +1392,20 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                                 "status": "Colab T4 Full Test + Probe Curves",
                                 "provenance": "Full 24,676-review CM (Colab 08) & 250-review ROC/PR probe",
                                 "training_status": "Trained (Colab T4, 3 epochs)",
-                                "accuracy": _full_ft_m.get("accuracy"),
-                                "f1": _full_ft_m.get("f1"),
-                                "auroc": _full_ft_m.get("auroc_probe"),
-                                "tp": _full_ft_c.get("tp"),
-                                "tn": _full_ft_c.get("tn"),
-                                "fp": _full_ft_c.get("fp"),
-                                "fn": _full_ft_c.get("fn"),
-                                "size_mb": None,
+                                "accuracy": _full_ft_probe.get("accuracy"),
+                                "f1": _full_ft_probe.get("f1"),
+                                "auroc": _ft_supp.get("auroc_probe"),
+                                "tp": int(_ft_cm[1][1]),
+                                "tn": int(_ft_cm[0][0]),
+                                "fp": int(_ft_cm[0][1]),
+                                "fn": int(_ft_cm[1][0]),
+                                "size_mb": 256.11,
                                 "total_params": 66955010,
-                                "cm_path": _full_ft_probe.get("cm_path"),
+                                "cm_path": _ft_cm_p,
                                 "lime_path": None,
-                                "roc_path": _full_ft_probe.get("roc_path"),
-                                "pr_path": _full_ft_probe.get("pr_path"),
-                                "training_curve_path": _full_ft_probe.get("training_curve_path"),
+                                "roc_path": _ft_roc_p,
+                                "pr_path": _ft_pr_p,
+                                "training_curve_path": _ft_train_p,
                             }
                         )
 
@@ -1804,7 +1817,7 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                             )
                         with gr.Column(scale=2, elem_classes=["dark-card"]):
                             lora_param_plot = gr.Plot(value=lora_init_fig, show_label=False)
-                    _full_ft_cm_p = SUPP_EVAL_DIR / "cm_distilbert_full_ft.png"
+                    _full_ft_cm_p = SUPP_EVAL_DIR / "figures" / "cm_distilbert_full_ft.png"
                     _lora_cm_p = FIGURES_DIR / "cm_distilbert_lora.png"
                     if _full_ft_cm_p.is_file() or _lora_cm_p.is_file():
                         gr.Markdown("#### Test-Set Confusion Matrices (Full Fine-Tuning vs. LoRA PEFT, 24,676 Reviews)")
@@ -2244,7 +2257,10 @@ def build_gradio_app(api_client: Optional[SentimentAPIClient] = None) -> gr.Bloc
                         for e in probe_d["lime_examples"]
                     ]
                 elif mkey == "distilbert_full_ft":
-                    errs = [["Colab Summary", "Positive/Negative", "Logged in NB 08", "Acc 0.9163", "Confusion matrix & aggregate test metrics logged from 24,676-review Colab T4 run (see NB 08)."]]
+                    ft_p = load_probe_result("distilbert_full_ft") or {}
+                    ft_acc = ft_p.get("accuracy")
+                    ft_acc_lbl = f"Acc {float(ft_acc):.4f}" if ft_acc is not None else "Verified"
+                    errs = [["Colab Summary", "Positive/Negative", "Logged in NB 08", ft_acc_lbl, "Confusion matrix & aggregate test metrics logged from 24,676-review Colab T4 run (see NB 08)."]]
                 else:
                     errs = [["Awaiting Weights", "Positive/Negative", "Template Shown", "Illustrative", f"Illustrative visual templates active for {short_nm} until Colab T4 weights are downloaded."]]
             return (

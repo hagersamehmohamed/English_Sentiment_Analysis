@@ -373,5 +373,8 @@
   "f1": 0.8899,
   "training_time_seconds": 21.94,
   "evaluation_samples": 24676,
-  "evaluation_status": "Fully Evaluated"
+  "evaluation_status": "Fully Evaluated",
+  "roc_auc": 0.958161,
+  "average_precision": 0.956681,
+  "inference_samples_per_sec": 2372692.31
 }
